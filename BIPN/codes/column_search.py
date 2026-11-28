@@ -19,7 +19,7 @@ The procedure is the same for every column:
 
 Step 1 is cheap and only narrows the list down, because neighboring cut-offs differ by
 little and a run on all users takes hours; step 2 decides. A column marked all_users in
-COLUMNS (liked_author) has no step 1: each of its few cut-offs is run on all users. Every run uses the same
+COLUMNS (liked_author, liked_genre) has no step 1: each of its cut-offs is run on all users. Every run uses the same
 settings and the same train, validation and test csv, and is scored like the LightGCN
 baseline (recall@20 and ndcg@20 on the validation / test rows with eval_like = 1). Test is
 only reported, never used to choose.
@@ -58,6 +58,9 @@ COLUMNS = {
     'deep_read': {'percents': [10, 20, 30, 40, 50, 60, 70, 80, 90]},
     # titles the user has read again at least N times; only 4 cut-offs, so each is run on all users
     'reread': {'percents': [1, 2, 3, 4], 'count': True, 'all_users': True},
+    # the user likes more than N percent of the other titles of the genre; every cut-off on all users,
+    # because the effect is too small to rank on a sample. Each step roughly halves the rows it marks.
+    'liked_genre': {'percents': [10, 20, 30, 40, 50, 60, 70, 80, 90], 'sign': '>', 'all_users': True},
 }
 SELECT = 'ndcg@20'    # what main.py chooses the best epoch by (args.select_metric); the cut-offs are compared by it
 OTHER = 'recall@20'

@@ -10,6 +10,7 @@ double-click START.bat and select the train, validation and test .csv when it as
 | 2 | plain BIPN, "like" as its only behavior (one run) | `BIPN/check_point/anilist_likes_result.json` |
 | 3 | cut-off search of the derived behavior `recently_read` | `BIPN/recently_read_search_results.csv`, `BIPN/recently_read_search_best.json` |
 | 4 | cut-off search of the derived behavior `liked_author` | `BIPN/liked_author_search_results.csv`, `BIPN/liked_author_search_best.json` |
+| 5 | cut-off search of the derived behavior `liked_genre` | `BIPN/liked_genre_search_results.csv`, `BIPN/liked_genre_search_best.json` |
 
 All stages read the same three CSVs and are scored the same way: training likes are the
 train rows with `scaled_like = 1`, the answers are the validation / test rows with
@@ -37,6 +38,13 @@ A column that marks few rows skips the sample and runs each of its few cut-offs 
 users (`all_users` in `COLUMNS`). This is used for `liked_author`: a title gets it when the
 user likes more than N percent of the *other* titles by one of its authors (N = 0, 20, 40,
 50, 90). The title itself is left out, so its own like is not part of the behavior.
+
+`liked_genre` is the same rule with the title's genres in place of its authors, at the
+cut-offs N = 10, 20, ... 90, each on all users. Read its result with care: a user has many
+titles in each of the 19 genres, so this share mostly follows how much the user likes
+overall. Within one user, the rows of the better-liked genres are likes only slightly more
+often than the others (11.9% against 11.0% in the train csv), so a gain from this column
+is not proof that genre taste helps.
 
 To add a column:
 

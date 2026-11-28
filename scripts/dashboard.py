@@ -7,6 +7,7 @@
     stage 3  cut-off search of the derived behavior recently_read (BIPN/codes/column_search.py):
              every cut-off on a sample of the users, then the best few on all users
     stage 4  cut-off search of the derived behavior liked_author: five cut-offs, each on all users
+    stage 5  cut-off search of the derived behavior liked_genre: nine cut-offs, each on all users
 
 The window is split in two. The top part never scrolls: one row per model that shows
 "waiting", then "running" with its progress, then the result, in the same columns for every
@@ -35,7 +36,8 @@ import threading
 import time
 import unicodedata
 
-SEARCH_COLUMNS = ['recently_read', 'liked_author']   # the derived behaviors that stages 3, 4, ... search, in this order
+# the derived behaviors that stages 3, 4, ... search, in this order
+SEARCH_COLUMNS = ['recently_read', 'liked_author', 'liked_genre']
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

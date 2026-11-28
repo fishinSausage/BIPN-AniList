@@ -16,6 +16,10 @@ rem            the user likes, judged by the user's other titles by that author)
 rem            cut-offs above 0, 20, 40, 50 and 90 percent, each on all users; the best
 rem            one is kept, each compared with plain BIPN
 rem            (BIPN\liked_author_search_results.csv, BIPN\liked_author_search_best.json)
+rem   stage 5  cut-off search of the derived behavior liked_genre (the same with the
+rem            title's genres): the cut-offs above 10, 20, ... 90 percent, each on all
+rem            users; the best one is kept, each compared with plain BIPN
+rem            (BIPN\liked_genre_search_results.csv, BIPN\liked_genre_search_best.json)
 rem
 rem It asks once for the TRAIN, VALIDATION and TEST csv; all stages read those files
 rem and are scored the same way (recall@20 and ndcg@20 on the rows with eval_like = 1, best
@@ -38,8 +42,8 @@ set "DEV="
 call "%~dp0BIPN\scripts\setup_and_train_anilist.bat" setup %*
 if errorlevel 1 exit /b 1
 if not defined PYEXE goto fail_files
-rem A window large enough for the summary (30 rows) and the running stage's output.
-mode con: cols=116 lines=46 >nul 2>nul
+rem A window large enough for the summary (39 rows) and the running stage's output.
+mode con: cols=116 lines=54 >nul 2>nul
 "%PYEXE%" "%~dp0scripts\dashboard.py" --device %DEV%
 set "CODE=%errorlevel%"
 rem 0 = all stages finished, 3 = a stage failed; in both cases the screen has already waited

@@ -8,6 +8,7 @@
     python data_process.py --behaviors like --out ../AniList_likes  # likes only: the plain BIPN baseline
     python data_process.py --behaviors like --extra recently_read --cutoff 0.3 --out ../AniList_recently_read_30
     python data_process.py --behaviors like --extra liked_author --cutoff 0.5 --out ../AniList_liked_author_50
+    python data_process.py --behaviors like --extra liked_genre --cutoff 0.3 --out ../AniList_liked_genre_30
     python data_process.py --behaviors like --extra reread --cutoff 2 --out ../AniList_reread_2
 
 The CSVs are only read, never changed.
@@ -33,6 +34,9 @@ They are listed in DERIVED below; to add one, write its function there. So far:
                     title itself is left out, so its own like is not part of the behavior.
                     Authors are the staff of authors_json with a creator's role (story, art,
                     original story / creator, illustration), not letterers or translators.
+    liked_genre     the same with the title's genres (genres_json) in place of its authors.
+                    A user has many titles per genre, so this share follows how much the
+                    user likes overall more than which genres the user prefers.
     deep_read       titles the user is reading or stopped reading (status CURRENT, PAUSED or
                     DROPPED) that have at least 20 chapters and of which the user has read
                     at least the cut-off share: progress / chapters >= cut-off.
@@ -106,25 +110,45 @@ def creators(text):
     return tuple(sorted(found))
 
 
-def liked_author(rows, cutoff, info):
-    """The titles by an author the user likes: of the user's OTHER train titles by one of the title's
-    authors, more than the share cutoff (0..1) are likes. Leaving the title itself out keeps its own
-    like, which is what BIPN has to predict, out of the behavior."""
-    authors = info['authors']
+def genres_of(text):
+    """The genres of a title, from its genres_json value."""
+    if len(text) > 2:
+        try:
+            return tuple(sorted({str(genre) for genre in json.loads(text)}))
+        except (ValueError, TypeError):
+            pass
+    return ()
+
+
+def liked_share(rows, cutoff, groups):
+    """The titles that belong to a group (an author, a genre) the user likes: of the user's OTHER train
+    titles of one of the title's groups, more than the share cutoff (0..1) are likes. Leaving the title
+    itself out keeps its own like, which is what BIPN has to predict, out of the behavior.
+    groups: {title: the groups it belongs to}."""
     total, liked = collections.Counter(), collections.Counter()
     for title, row in rows.items():
-        for author in authors.get(title, ()):
-            total[author] += 1
-            liked[author] += row[1] == TARGET
+        for group in groups.get(title, ()):
+            total[group] += 1
+            liked[group] += row[1] == TARGET
     chosen = []
     for title, row in rows.items():
         own = row[1] == TARGET
-        for author in authors.get(title, ()):
-            others = total[author] - 1
-            if others > 0 and (liked[author] - own) / others > cutoff:
+        for group in groups.get(title, ()):
+            others = total[group] - 1
+            if others > 0 and (liked[group] - own) / others > cutoff:
                 chosen.append(title)
                 break
     return chosen
+
+
+def liked_author(rows, cutoff, info):
+    """A title by an author the user likes (liked_share over the title's authors)."""
+    return liked_share(rows, cutoff, info['authors'])
+
+
+def liked_genre(rows, cutoff, info):
+    """A title of a genre the user likes (liked_share over the title's genres)."""
+    return liked_share(rows, cutoff, info['genres'])
 
 
 DEEP_READ_STATUS = ('current', 'paused', 'dropped')   # deep_read: only titles the user has not finished
@@ -144,12 +168,14 @@ def reread(rows, cutoff, info=None):
 
 # Derived behaviors: name -> function(rows, cutoff, info) that returns the titles of one user that get
 # the behavior. rows is {title: (status behavior or None, rating behavior or None, updated_at, progress,
-# chapters, repeat)} of the user's train rows; cutoff is the one number that codes/column_search.py searches; info holds what is
-# known about the titles ({'authors': {title: author ids}}). Only the train csv may be used, never
+# chapters, repeat)} of the user's train rows; cutoff is the one number that codes/column_search.py
+# searches; info holds what is known about the titles ({'authors': {title: author ids}, 'genres':
+# {title: genres}}). Only the train csv may be used, never
 # validation or test, and a row's own like must not decide the row's own behavior.
 DERIVED = {
     'recently_read': recently_read,
     'liked_author': liked_author,
+    'liked_genre': liked_genre,
     'deep_read': deep_read,
     'reread': reread,
 }
@@ -274,18 +300,19 @@ def check(path, column, other, short):
 
 def read_train(path):
     """Returns {user: {title: (status behavior or None, rating behavior or None, updated_at, progress,
-    chapters, repeat)}}, titles, notes and {title: author ids}.
+    chapters, repeat)}}, titles, notes and what is known about the titles:
+    {'authors': {title: author ids}, 'genres': {title: genres}}.
 
     Every row of the train csv is kept, also one without a behavior: the user has seen that title.
     """
-    users, titles, authors = {}, {}, {}
+    users, titles, authors, genres = {}, {}, {}, {}
     notes = {'rows': 0, 'unknown_status': 0, 'repeated_pairs': 0}
     other, short, t0 = collections.Counter(), 0, time.time()
     needed = ['user_id', 'media_id', 'status', 'score_100', 'score_available', 'updated_at', TRAIN_LIKE_COL,
               'progress', 'chapters', 'repeat']
     f, reader, (iu, im, ist, isc, ifl, iup, ilk, ipr, ich, irp), col = open_csv(path, needed)
-    ititle, iauthors = col.get('media_title'), col.get('authors_json')
-    notes['authors_column'] = iauthors is not None
+    ititle, iauthors, igenres = col.get('media_title'), col.get('authors_json'), col.get('genres_json')
+    notes['authors_column'], notes['genres_column'] = iauthors is not None, igenres is not None
     need = max(iu, im, ist, isc, ifl, iup, ilk, ipr, ich, irp) + 1
     with f:
         for row in reader:
@@ -331,8 +358,9 @@ def read_train(path):
             if title not in titles:
                 titles[title] = row[ititle].strip() if ititle is not None else ''
                 authors[title] = creators(row[iauthors]) if iauthors is not None and len(row) > iauthors else ()
+                genres[title] = genres_of(row[igenres]) if igenres is not None and len(row) > igenres else ()
     check(path, TRAIN_LIKE_COL, other, short)
-    return users, titles, notes, authors
+    return users, titles, notes, {'authors': authors, 'genres': genres}
 
 
 def read_answers(path):
@@ -380,10 +408,10 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
                 print('Already converted from these CSVs: %s' % out_dir, flush=True)
                 return
     print('Reading %s' % paths['train'], flush=True)
-    users, titles, notes, authors = read_train(paths['train'])
-    if extra == 'liked_author' and not notes['authors_column']:
-        sys.exit('ERROR: liked_author needs the authors_json column, which %s does not have.' % paths['train'])
-    info = {'authors': authors}
+    users, titles, notes, info = read_train(paths['train'])
+    for name, column in (('liked_author', 'authors'), ('liked_genre', 'genres')):
+        if extra == name and not notes[column + '_column']:
+            sys.exit('ERROR: %s needs the %s_json column, which %s does not have.' % (name, column, paths['train']))
     report = []
 
     def say(line=''):
