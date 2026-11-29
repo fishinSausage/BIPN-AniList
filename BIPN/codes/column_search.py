@@ -9,16 +9,20 @@ the cut-off (data/AniList/data_process.py, DERIVED).
 
 The procedure is the same for every column:
 
-    step 1, on a sample of the users (SEARCH_SAMPLE, about 3,500 users at 0.1)
+    step 1, on samples of the users (SEARCH_SAMPLE, about 3,500 users at 0.1)
         plain BIPN ("like" is the only behavior) and BIPN with the column + like at every
-        cut-off of the column's list in COLUMNS. The SEARCH_TOP best cut-offs by validation
-        ndcg@20 are the candidates.
+        cut-off of the column's list in COLUMNS, on SEARCH_REPEATS (3) different samples.
+        On each sample a cut-off's gain is its validation ndcg@20 minus plain BIPN's on the
+        same sample; the SEARCH_TOP cut-offs with the best mean gain are the candidates.
     step 2, on all users
         plain BIPN and BIPN with the column + like at each candidate. The best of them by
         validation ndcg@20 is the cut-off that is kept.
 
 Step 1 is cheap and only narrows the list down, because neighboring cut-offs differ by
-little and a run on all users takes hours; step 2 decides. A column marked all_users in
+little and a run on all users takes hours; step 2 decides. One small run is noisy (which
+users were drawn, how training happened to go), so step 1 averages over several samples
+instead of trusting one; the spread of the three gains shows how much of a difference is
+noise. A column marked all_users in
 COLUMNS (liked_author, liked_genre) has no step 1: each of its cut-offs is run on all users. Every run uses the same
 settings and the same train, validation and test csv, and is scored like the LightGCN
 baseline (recall@20 and ndcg@20 on the validation / test rows with eval_like = 1). Test is
@@ -73,6 +77,7 @@ COLUMNS = {
 }
 SELECT = 'ndcg@20'    # what main.py chooses the best epoch by (args.select_metric); the cut-offs are compared by it
 OTHER = 'recall@20'
+SAMPLE_SEED = 2021    # the converter's default seed: sample 1 uses it (so earlier one-sample runs are reused), sample n uses 2021 + n - 1
 
 CODES = os.path.dirname(os.path.abspath(__file__))
 MAIN_PY = os.path.join(CODES, 'main.py')
@@ -106,6 +111,18 @@ def metric(result, part, key):
     return float((result.get(part) or {}).get(key, 0.0))
 
 
+def mean(values):
+    return sum(values) / len(values) if values else None
+
+
+def spread(values):
+    """Standard deviation of a few numbers (n - 1 in the divisor); None for fewer than two."""
+    if len(values) < 2:
+        return None
+    m = mean(values)
+    return (sum((v - m) ** 2 for v in values) / (len(values) - 1)) ** 0.5
+
+
 class Search:
     def __init__(self, args):
         self.args, self.column = args, args.column
@@ -113,7 +130,10 @@ class Search:
         self.unit = '' if COLUMNS[args.column].get('count') else '%'
         self.flag = bool(COLUMNS[args.column].get('flag'))   # a yes / no behavior: one run, no cut-off
         self.files = csv_files(args.files_json)
-        self.rows = []   # one per finished run: {'step': 'sample' or 'all', 'percent': None or int, 'result': ...}
+        self.repeats = args.repeats    # how many samples step 1 is run on
+        # one per finished run: {'step': 'sample' or 'all', 'repeat': sample number (1 on all users),
+        #                        'percent': None (plain BIPN) or int, 'result': ...}
+        self.rows = []
         self.candidates, self.best = [], None
         self.results_csv = os.path.join(ROOT, '%s_search_results.csv' % self.column)
         self.best_json = os.path.join(ROOT, '%s_search_best.json' % self.column)
@@ -123,7 +143,7 @@ class Search:
             return '+ %s' % self.column
         return 'like  (plain BIPN)' if percent is None else '+ %s %s%d%s' % (self.column, self.sign, percent, self.unit)
 
-    def convert(self, folder, percent, sample):
+    def convert(self, folder, percent, sample, seed):
         """Converts the CSVs into folder; the converter skips it if it is already done."""
         command = [sys.executable, DATA_PROCESS, '--behaviors', 'like', '--out', folder]
         if percent is not None:
@@ -131,7 +151,7 @@ class Search:
             if not self.flag:
                 command += ['--cutoff', repr(percent / 100.0 if self.unit else percent)]
         if sample < 1.0:
-            command += ['--sample', repr(sample)]
+            command += ['--sample', repr(sample), '--seed', str(seed)]
         for part in PARTS:
             if self.files:
                 command += ['--' + part, self.files[part]]
@@ -159,66 +179,143 @@ class Search:
             return None
         return result
 
-    def run_step(self, step, sample, percents):
-        """Plain BIPN and every cut-off of percents on the given share of users. Returns the labels that failed."""
-        tag = '' if sample >= 1.0 else '_s%g' % (100 * sample)   # a sample gets folders and names of its own
-        users = 'all users' if sample >= 1.0 else 'sample'
+    def run_step(self, step, sample, percents, repeat=1):
+        """Plain BIPN and every cut-off of percents on the given share of users (on all users, or on
+        sample number repeat). Returns the labels that failed."""
+        if sample >= 1.0:
+            tag, users, seed = '', 'all users', SAMPLE_SEED
+        else:
+            # every sample gets folders and names of its own; sample 1 keeps the names of the one-sample version
+            tag = '_s%g' % (100 * sample) + ('' if repeat == 1 else '_r%d' % repeat)
+            users, seed = 'sample %d/%d' % (repeat, self.repeats), SAMPLE_SEED + repeat - 1
         failed = []
         runs = [None] + list(percents)
         for number, percent in enumerate(runs, 1):
-            print('\n=== %s %d of %d: %s ===' % (users, number, len(runs), self.label(percent)), flush=True)
+            print('\n=== %s, run %d of %d: %s ===' % (users, number, len(runs), self.label(percent)), flush=True)
             name = 'likes' if percent is None else '%s_%d' % (self.column, percent)
             folder = os.path.join(DATA, 'AniList_%s%s' % (name, tag))
-            self.convert(folder, percent, sample)
+            self.convert(folder, percent, sample, seed)
             result = self.train('anilist_%s%s' % (name, tag), folder)
             if result is None:
                 failed.append('%s, %s' % (self.label(percent), users))
                 print('This run did not finish (see the error above). It is tried again the next time this is started.', flush=True)
                 continue
-            self.rows.append({'step': step, 'percent': percent, 'result': result})
+            self.rows.append({'step': step, 'repeat': repeat, 'percent': percent, 'result': result})
             self.show()
         return failed
 
-    def of_step(self, step, with_plain=True):
-        return [r for r in self.rows if r['step'] == step and (with_plain or r['percent'] is not None)]
+    def of_step(self, step, with_plain=True, repeat=None):
+        return [r for r in self.rows if r['step'] == step and (with_plain or r['percent'] is not None)
+                and (repeat is None or r['repeat'] == repeat)]
+
+    def sample_means(self):
+        """Step 1 over all samples: one entry per run kind (plain BIPN first, then the cut-offs) with the mean
+        of every measure, and for a cut-off the mean and spread of its gain over plain BIPN on the same sample."""
+        plains = {r['repeat']: r['result'] for r in self.of_step('sample') if r['percent'] is None}
+        kinds = []
+        for r in self.of_step('sample'):
+            if r['percent'] not in kinds:
+                kinds.append(r['percent'])
+        kinds.sort(key=lambda p: (p is not None, p))
+        out = []
+        for percent in kinds:
+            rows = [r for r in self.of_step('sample') if r['percent'] == percent]
+            paired = [r for r in rows if r['repeat'] in plains] if percent is not None else []
+            gains = [metric(r['result'], 'validation', SELECT) - metric(plains[r['repeat']], 'validation', SELECT) for r in paired]
+            others = [metric(r['result'], 'validation', OTHER) - metric(plains[r['repeat']], 'validation', OTHER) for r in paired]
+            out.append({'percent': percent, 'samples': len(rows),
+                        'values': [mean([metric(r['result'], part, key) for r in rows]) for part, key in KEYS],
+                        'gain': mean(gains), 'gain_sd': spread(gains), 'gains': gains, 'gain_other': mean(others)})
+        return out
 
     def ranked(self, step):
-        """The cut-offs of a step, best first by validation SELECT; equal values by the other measure."""
+        """The cut-offs of a step, best first. Step 1: by mean gain in validation SELECT over plain BIPN of the
+        same sample (equal values by the other measure). Step 2: by validation SELECT, then the other measure."""
+        if step == 'sample':
+            cutoffs = [m for m in self.sample_means() if m['percent'] is not None]
+            return sorted(cutoffs, key=lambda m: (-(m['gain'] if m['gain'] is not None else -1.0),
+                                                  -(m['gain_other'] if m['gain_other'] is not None else -1.0)))
         return sorted(self.of_step(step, with_plain=False),
                       key=lambda r: (-metric(r['result'], 'validation', SELECT), -metric(r['result'], 'validation', OTHER)))
 
     def show(self):
-        """Prints both steps and writes them to <column>_search_results.csv."""
+        """Prints both steps and writes them to <column>_search_results.csv.
+
+        Rows of the file by step: 'sample' = one run on one sample (column sample = its number),
+        'sample_mean' = the mean over the samples (step 1 is decided on these), 'all' = a run on all users."""
+        head = ('%4s %-26s %6s | %-19s | %-19s | %s' % ('rank', 'behaviors', 'epoch', 'validation', 'test', 'validation ' + SELECT),
+                '%4s %-26s %6s | %9s %9s | %9s %9s | %s' % ('', '', '', SELECT, OTHER, SELECT, OTHER, 'against plain BIPN'))
+        line = '%4s %-26s %6s | %9.4f %9.4f | %9.4f %9.4f | %s'
         with open(self.results_csv, 'w', encoding='utf-8', newline='') as f:
             writer = csv.writer(f)
-            writer.writerow(['step', 'rank', 'behaviors', 'cutoff_percent', 'best_epoch'] + ['%s_%s' % k for k in KEYS]
-                            + ['validation_%s_minus_plain' % SELECT, 'candidate', 'best'])
-            for step, title in (('sample', 'step 1: sample of the users'), ('all', 'step 2: all users')):
-                rows = self.of_step(step)
+            writer.writerow(['step', 'sample', 'rank', 'behaviors', 'cutoff_percent', 'best_epoch'] + ['%s_%s' % k for k in KEYS]
+                            + ['validation_%s_minus_plain' % SELECT, 'validation_%s_minus_plain_sd' % SELECT, 'candidate', 'best'])
+            # step 1, one sample at a time
+            for repeat in range(1, self.repeats + 1):
+                rows = self.of_step('sample', repeat=repeat)
                 if not rows:
                     continue
                 plain = next((r for r in rows if r['percent'] is None), None)
                 base = metric(plain['result'], 'validation', SELECT) if plain else None
-                rank = {id(r): n for n, r in enumerate(self.ranked(step), 1)}
-                print('\n%s' % title)
-                print('%4s %-26s %6s | %-19s | %-19s | %s' % ('rank', 'behaviors', 'epoch', 'validation', 'test', 'validation ' + SELECT))
-                print('%4s %-26s %6s | %9s %9s | %9s %9s | %s' % ('', '', '', SELECT, OTHER, SELECT, OTHER, 'against plain BIPN'))
+                print('\nstep 1, sample %d of %d (seed %d)' % (repeat, self.repeats, SAMPLE_SEED + repeat - 1))
+                print(head[0] + '\n' + head[1])
                 for row in rows:
                     percent, result = row['percent'], row['result']
                     v = [metric(result, part, key) for part, key in KEYS]
                     gain = '' if base is None or percent is None else '%+.4f' % (v[0] - base)
-                    candidate = step == 'sample' and percent in self.candidates
-                    best = step == 'all' and percent is not None and percent == self.best
-                    note = '(baseline)' if percent is None else gain + ('  <- candidate' if candidate else '') + ('  <- best' if best else '')
-                    print('%4s %-26s %6s | %9.4f %9.4f | %9.4f %9.4f | %s'
-                          % (rank.get(id(row), ''), self.label(percent), result.get('best_epoch', '?'), v[0], v[1], v[2], v[3], note))
-                    writer.writerow([step, rank.get(id(row), ''), self.label(percent), '' if percent is None else percent,
+                    print(line % ('', self.label(percent), result.get('best_epoch', '?'), v[0], v[1], v[2], v[3],
+                                  '(baseline)' if percent is None else gain))
+                    writer.writerow(['sample', repeat, '', self.label(percent), '' if percent is None else percent,
+                                     result.get('best_epoch', '')] + ['%.4f' % x for x in v] + [gain, '', '', ''])
+            # step 1, the mean over the samples
+            means = self.sample_means()
+            if means:
+                rank = {m['percent']: n for n, m in enumerate(self.ranked('sample'), 1)}
+                print('\nstep 1, mean over the samples (the candidates are chosen by the mean gain; sd = its spread over the samples)')
+                print(head[0] + '\n' + head[1])
+                for m in means:
+                    percent, v = m['percent'], m['values']
+                    gain = '' if m['gain'] is None else '%+.4f' % m['gain']
+                    sd = '' if m['gain_sd'] is None else '%.4f' % m['gain_sd']
+                    candidate = percent is not None and percent in self.candidates
+                    note = ('(baseline)' if percent is None else gain + (' sd %s' % sd if sd else '')
+                            + ' on %d sample(s)' % len(m['gains']) + ('  <- candidate' if candidate else ''))
+                    print(line % (rank.get(percent, ''), self.label(percent), '', v[0], v[1], v[2], v[3], note))
+                    writer.writerow(['sample_mean', m['samples'], rank.get(percent, ''), self.label(percent),
+                                     '' if percent is None else percent, ''] + ['%.4f' % x for x in v]
+                                    + [gain, sd, 'yes' if candidate else '', ''])
+            # step 2, all users
+            rows = self.of_step('all')
+            if rows:
+                plain = next((r for r in rows if r['percent'] is None), None)
+                base = metric(plain['result'], 'validation', SELECT) if plain else None
+                rank = {id(r): n for n, r in enumerate(self.ranked('all'), 1)}
+                print('\nstep 2: all users')
+                print(head[0] + '\n' + head[1])
+                for row in rows:
+                    percent, result = row['percent'], row['result']
+                    v = [metric(result, part, key) for part, key in KEYS]
+                    gain = '' if base is None or percent is None else '%+.4f' % (v[0] - base)
+                    best = percent is not None and percent == self.best
+                    note = '(baseline)' if percent is None else gain + ('  <- best' if best else '')
+                    print(line % (rank.get(id(row), ''), self.label(percent), result.get('best_epoch', '?'), v[0], v[1], v[2], v[3], note))
+                    writer.writerow(['all', '', rank.get(id(row), ''), self.label(percent), '' if percent is None else percent,
                                      result.get('best_epoch', '')] + ['%.4f' % x for x in v]
-                                    + [gain, 'yes' if candidate else '', 'yes' if best else ''])
+                                    + [gain, '', '', 'yes' if best else ''])
         print('%d runs finished. Table: %s' % (len(self.rows), self.results_csv), flush=True)
 
     def summary(self, step):
         """What is kept in <column>_search_best.json for one step."""
+        if step == 'sample':
+            return {'samples': [{'seed': SAMPLE_SEED + n - 1,
+                                 'plain_bipn': next((r['result'] for r in self.of_step('sample', repeat=n) if r['percent'] is None), None),
+                                 'cutoffs': {str(r['percent']): {k: r['result'].get(k) for k in ('best_epoch', 'validation', 'test')}
+                                             for r in self.of_step('sample', with_plain=False, repeat=n)}}
+                                for n in range(1, self.repeats + 1)],
+                    'mean': {('plain_bipn' if m['percent'] is None else str(m['percent'])):
+                             {'validation': dict(zip((SELECT, OTHER), m['values'][:2])), 'test': dict(zip((SELECT, OTHER), m['values'][2:])),
+                              'validation_%s_minus_plain' % SELECT: m['gain'], 'sd': m['gain_sd'], 'per_sample': m['gains']}
+                             for m in self.sample_means()}}
         plain = next((r for r in self.of_step(step) if r['percent'] is None), None)
         return {'plain_bipn': plain['result'] if plain else None,
                 'cutoffs': {str(r['percent']): {k: r['result'].get(k) for k in ('best_epoch', 'validation', 'test')}
@@ -236,10 +333,13 @@ def main():
     parser.add_argument('--save_minutes', default='30')
     parser.add_argument('--sample', type=float, default=0.1, help='share of users of step 1, e.g. 0.1; 1 = no step 1, every cut-off on all users')
     parser.add_argument('--top', type=int, default=3, help='how many cut-offs go on to step 2')
+    parser.add_argument('--repeats', type=int, default=3, help='on how many different samples step 1 is run; the candidates are chosen by the mean')
     parser.add_argument('--files_json', help='json file listing the three CSVs (LightGCN/cache/last_files.json)')
     args = parser.parse_args()
     if not 0 < args.sample <= 1:
         sys.exit('ERROR: --sample must be above 0 and at most 1')
+    if args.repeats < 1:
+        sys.exit('ERROR: --repeats must be at least 1')
     if not os.path.exists(DATA_PROCESS):
         sys.exit('ERROR: %s is missing. Start this with search_recently_read.bat.' % DATA_PROCESS)
     os.makedirs(CHECK_POINT, exist_ok=True)
@@ -249,16 +349,19 @@ def main():
     two_steps = args.sample < 1.0 and not COLUMNS[args.column].get('all_users')
     if two_steps:
         print('%s cut-off search, device %s' % (args.column, args.device))
-        print('step 1: plain BIPN and %d cut-offs on %g%% of the users -> the best %d are the candidates'
-              % (len(percents), 100 * args.sample, args.top))
+        print('step 1: plain BIPN and %d cut-offs on %g%% of the users, on %d different samples'
+              % (len(percents), 100 * args.sample, args.repeats))
+        print('        -> the best %d by mean gain over plain BIPN (same sample) are the candidates' % args.top)
         print('step 2: plain BIPN and the candidates on all users -> the best one is kept', flush=True)
-        failed = search.run_step('sample', args.sample, percents)
-        search.candidates = sorted(r['percent'] for r in search.ranked('sample')[:args.top])
+        failed = []
+        for repeat in range(1, args.repeats + 1):
+            failed += search.run_step('sample', args.sample, percents, repeat)
+        search.candidates = sorted(m['percent'] for m in search.ranked('sample')[:args.top])
         if not search.candidates:
             sys.exit('\nNo run with %s finished in step 1. Fix the error shown above and start this again.' % args.column)
         search.show()
-        print('\nCandidates for step 2 (the best %d of step 1): %s'
-              % (len(search.candidates), ', '.join('%d%s' % (p, search.unit) for p in search.candidates)), flush=True)
+        print('\nCandidates for step 2 (the best %d of step 1 by mean gain over %d samples): %s'
+              % (len(search.candidates), args.repeats, ', '.join('%d%s' % (p, search.unit) for p in search.candidates)), flush=True)
     else:
         print('%s cut-off search: plain BIPN and %d cut-offs on all users, device %s'
               % (args.column, len(percents), args.device), flush=True)
@@ -294,6 +397,9 @@ def main():
                 json.dump({'column': args.column, 'kept_cutoff_percent': search.best, 'chosen_by': 'validation ' + SELECT,
                            'candidates_percent': search.candidates, 'tried_percent': percents,
                            'sample_share': args.sample if two_steps else None,
+                           'samples': args.repeats if two_steps else None,
+                           'candidates_chosen_by': ('mean gain in validation %s over plain BIPN on the same sample' % SELECT)
+                                                   if two_steps else None,
                            'improves_on_plain_bipn': bool(plain) and value > metric(plain['result'], 'validation', SELECT),
                            'all_users': search.summary('all'), 'sample': search.summary('sample') if two_steps else None,
                            'files': search.files}, f, indent=1)

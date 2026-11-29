@@ -4,9 +4,10 @@ rem recently_read is not a column of the CSVs: it is derived from updated_at of 
 rem (the latest share of each user's rows). The share is the cut-off that is searched.
 rem
 rem It uses setup_and_train_anilist.bat for the setup and then runs codes\column_search.py:
-rem   step 1  on a sample of the users (SEARCH_SAMPLE, about 3,500 users): plain BIPN and
-rem           BIPN with recently_read + like at the latest 10, 20, ... 90 percent.
-rem           The best SEARCH_TOP (3) cut-offs become the candidates.
+rem   step 1  on SEARCH_REPEATS (3) different samples of the users (SEARCH_SAMPLE, about
+rem           3,500 users each): plain BIPN and BIPN with recently_read + like at the
+rem           latest 10, 20, ... 90 percent. The SEARCH_TOP (3) cut-offs with the best
+rem           mean gain over plain BIPN (same sample) become the candidates.
 rem   step 2  on all users: plain BIPN and the candidates. The best one is kept.
 rem Every run uses the same train, validation and test csv, the settings at the top of
 rem setup_and_train_anilist.bat and the same evaluation as the LightGCN baseline. The

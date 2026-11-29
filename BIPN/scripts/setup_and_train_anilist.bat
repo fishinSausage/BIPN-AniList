@@ -41,9 +41,11 @@ rem delete the data\AniList_sample folder so that the sample is made again.
 set "GRID_SAMPLE=0.1"
 rem Cut-off search of a derived behavior (search_recently_read.bat, codes\column_search.py):
 rem step 1 tries every cut-off on this share of the users (0.1 = 10 percent, about 3,500
-rem users), step 2 runs the best SEARCH_TOP of them on all users and keeps the best one.
-rem Plain BIPN is run on the same users in each step. SEARCH_SAMPLE=1 skips step 1.
+rem users), on SEARCH_REPEATS different samples, and picks the SEARCH_TOP cut-offs with
+rem the best mean gain over plain BIPN; step 2 runs those on all users and keeps the best
+rem one. Plain BIPN is run on the same users in each step. SEARCH_SAMPLE=1 skips step 1.
 set "SEARCH_SAMPLE=0.1"
+set "SEARCH_REPEATS=3"
 set "SEARCH_TOP=3"
 rem ---- Package versions (this replaces requirements.txt) --------------------
 rem Same as the authors' requirements.txt, except numpy: their 1.21.5 breaks
@@ -236,12 +238,12 @@ echo       The CSVs are converted by the search itself.
 if not exist check_point mkdir check_point
 echo.
 echo [3/3] %SEARCH_COLUMN% cut-off search, device %DEV%.
-echo       Step 1 on a share of %SEARCH_SAMPLE% of the users, then the best %SEARCH_TOP% on all users.
+echo       Step 1 on %SEARCH_REPEATS% samples of %SEARCH_SAMPLE% of the users, then the best %SEARCH_TOP% on all users.
 echo       To stop, close this window. Start it again to continue.
 echo.
 set "FILES_ARG="
 if exist "..\LightGCN\cache\last_files.json" set FILES_ARG=--files_json "..\LightGCN\cache\last_files.json"
-"%PYEXE%" "codes\column_search.py" --column %SEARCH_COLUMN% --device %DEV% --lr %LR% --log_reg %BETA% --reg_weight %GAMMA% --batch_size %BATCH_SIZE% --save_minutes %SAVE_MINUTES% --sample %SEARCH_SAMPLE% --top %SEARCH_TOP% %FILES_ARG%
+"%PYEXE%" "codes\column_search.py" --column %SEARCH_COLUMN% --device %DEV% --lr %LR% --log_reg %BETA% --reg_weight %GAMMA% --batch_size %BATCH_SIZE% --save_minutes %SAVE_MINUTES% --sample %SEARCH_SAMPLE% --repeats %SEARCH_REPEATS% --top %SEARCH_TOP% %FILES_ARG%
 if errorlevel 1 goto failed
 echo.
 pause

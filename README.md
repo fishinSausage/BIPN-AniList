@@ -35,8 +35,14 @@ by validation NDCG@20; test numbers are only reported.
 The standard procedure (used for `recently_read`: the latest N percent of each user's rows
 by `updated_at`, N = 10, 20, ... 90):
 
-1. **Sample (about 3,500 users, `SEARCH_SAMPLE=0.1`)**: plain BIPN and BIPN with the
-   column + like at every cut-off. The best 3 cut-offs (`SEARCH_TOP=3`) become the candidates.
+1. **Samples (about 3,500 users each, `SEARCH_SAMPLE=0.1`)**: plain BIPN and BIPN with the
+   column + like at every cut-off, on 3 different samples of users (`SEARCH_REPEATS=3`).
+   On each sample, a cut-off's gain is its validation NDCG@20 minus plain BIPN's on that
+   same sample. The 3 cut-offs (`SEARCH_TOP=3`) with the best **mean gain** become the
+   candidates. One small run is noisy, so the mean of three is used rather than one run or
+   the best of three (the best of three mostly picks the luckiest run). The window and
+   the results file also show `sd`, how much the gain varied between the samples: two
+   cut-offs whose mean gains differ by less than that cannot really be told apart.
 2. **All users (about 35,000)**: plain BIPN and the 3 candidates. The best one is kept.
 
 A column that marks few rows skips the sample and runs each of its few cut-offs on all

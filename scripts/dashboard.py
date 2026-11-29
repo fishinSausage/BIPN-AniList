@@ -68,7 +68,7 @@ def read_json(path):
 def bat_settings():
     """The settings at the top of BIPN's start file."""
     found = {'LR': '0.001', 'BETA': '0.3', 'GAMMA': '0.001', 'BATCH_SIZE': '512', 'SAVE_MINUTES': '30',
-             'SEARCH_SAMPLE': '0.1', 'SEARCH_TOP': '3'}
+             'SEARCH_SAMPLE': '0.1', 'SEARCH_REPEATS': '3', 'SEARCH_TOP': '3'}
     try:
         with open(SETUP_BAT, encoding='ascii', errors='replace') as f:
             for line in f:
@@ -188,10 +188,10 @@ class Terminal:
 
 # ---- what is known so far ----------------------------------------------------------------------
 class State:
-    def __init__(self, n_stages, configs, sample, top):
+    def __init__(self, n_stages, configs, sample, top, repeats):
         self.started, self.stage_started = time.time(), time.time()
         self.n_stages, self.stage, self.title, self.progress = n_stages, 0, '', ''
-        self.sample, self.n_candidates = sample, top
+        self.sample, self.n_candidates, self.repeats = sample, top, repeats
         self.files, self.counts, self.described = {}, {}, False
         self.lightgcn = None                             # the result file of stage 1
         self.tail = collections.deque(maxlen=40)         # the last lines the running stage printed
@@ -205,7 +205,9 @@ class State:
                 'stage': number, 'percents': config['percents'], 'sign': config.get('sign', ''),
                 'flag': bool(config.get('flag')), 'unit': '' if config.get('count') else '%',
                 'two_steps': sample < 1.0 and not config.get('all_users'),
-                'sample': {}, 'all': {}, 'candidates': [], 'best': None,     # read from the search's results file
+                # read from the search's results file: sample {(sample number, cut-off): row},
+                # sample_mean {cut-off: row}, all {cut-off: row}; the cut-off is None for plain BIPN
+                'sample': {}, 'sample_mean': {}, 'all': {}, 'candidates': [], 'best': None,
                 'printed': set(), 'headers': set(), 'told_candidates': False}
 
 
@@ -370,23 +372,27 @@ def files_argument():
 
 def read_search_table(search, column):
     """Fills the rows of a cut-off search from <column>_search_results.csv, in the order the runs finished."""
-    table = {'sample': {}, 'all': {}}
+    table = {'sample': {}, 'sample_mean': {}, 'all': {}}
     candidates, best = [], None
     try:
         with open(search_csv(column), encoding='utf-8', newline='') as f:
             for row in csv.DictReader(f):
                 percent = int(float(row['cutoff_percent'])) if row['cutoff_percent'] else None
-                table[row['step']][percent] = {
-                    'values': [f4(row[name]) for name in ('validation_ndcg@20', 'validation_recall@20',
-                                                          'test_ndcg@20', 'test_recall@20')],
-                    'gain': row.get('validation_ndcg@20_minus_plain', '')}
+                entry = {'values': [f4(row[name]) for name in ('validation_ndcg@20', 'validation_recall@20',
+                                                               'test_ndcg@20', 'test_recall@20')],
+                         'gain': row.get('validation_ndcg@20_minus_plain', ''),
+                         'sd': row.get('validation_ndcg@20_minus_plain_sd') or ''}
+                if row['step'] == 'sample':
+                    table['sample'][(int(row.get('sample') or 1), percent)] = entry
+                elif row['step'] in table:
+                    table[row['step']][percent] = entry
                 if row.get('candidate') == 'yes':
                     candidates.append(percent)
                 if row.get('best') == 'yes':
                     best = percent
     except (OSError, ValueError, KeyError):
         return
-    search['sample'], search['all'] = table['sample'], table['all']
+    search['sample'], search['sample_mean'], search['all'] = table['sample'], table['sample_mean'], table['all']
     if candidates:
         search['candidates'] = sorted(candidates)
     search['best'] = best
@@ -403,33 +409,65 @@ def print_search_rows(term, state, column, finished=False):
     """Adds the rows of a cut-off search that have finished since the last call."""
     search = state.searches[column]
     stage = search['stage']
-    for step in ('sample', 'all'):
-        for percent, row in search[step].items():
-            if (step, percent) in search['printed']:
-                continue
-            search['printed'].add((step, percent))
-            if step not in search['headers'] and not search['flag']:
-                search['headers'].add(step)
-                term.row()
-                if step == 'sample':
-                    term.row(' %d %s, step 1: every cut-off on a %g%% USER SAMPLE (not comparable with the rows above)'
-                             % (stage, column, 100 * state.sample))
-                elif search['two_steps']:
-                    term.row(' %d %s, step 2: the candidates on ALL USERS' % (stage, column))
+
+    def header(key, text):
+        if key not in search['headers'] and not search['flag']:
+            search['headers'].add(key)
+            term.row()
+            term.row(text)
+
+    def label(percent):
+        return '        ' + ('likes only' if percent is None else cutoff_name(column, search, percent))
+
+    # step 1: one block per sample, rows added as the runs finish
+    for (repeat, percent), row in search['sample'].items():
+        if ('sample', repeat, percent) in search['printed']:
+            continue
+        search['printed'].add(('sample', repeat, percent))
+        if repeat == 1:
+            header(('sample', 1), ' %d %s, step 1, sample 1 of %d: every cut-off on a %g%% USER SAMPLE '
+                                  '(not comparable with the rows above)' % (stage, column, state.repeats, 100 * state.sample))
+        else:
+            header(('sample', repeat), ' %d %s, step 1, sample %d of %d: the same on other users'
+                   % (stage, column, repeat, state.repeats))
+        last = 'baseline (same users)' if percent is None else row['gain'] + ' vs likes only'
+        term.row(ROW % tuple([label(percent)] + row['values'] + [last]))
+    # step 1 decided: the mean over the samples, which the candidates are chosen by
+    if search['two_steps'] and search['candidates']:
+        if state.repeats > 1:
+            for percent, row in search['sample_mean'].items():
+                if ('mean', percent) in search['printed']:
+                    continue
+                search['printed'].add(('mean', percent))
+                header('mean', ' %d %s, step 1: MEAN of the %d samples (sd = how much the gain varied between them)'
+                       % (stage, column, state.repeats))
+                if percent is None:
+                    last = 'baseline (mean)'
                 else:
-                    term.row(' %d %s: every cut-off on ALL USERS' % (stage, column))
-            if percent is None:
-                term.row(ROW % tuple(['        likes only'] + row['values'] + ['baseline (same users)']))
-            elif search['flag']:
-                label = ('%d BIPN ' % stage).ljust(8) + cutoff_name(column, search, percent)
-                term.row(ROW % tuple([label] + row['values'] + [row['gain'] + ' vs likes only']))
-            else:
-                term.row(ROW % tuple(['        ' + cutoff_name(column, search, percent)] + row['values']
-                                     + [row['gain'] + ' vs likes only']))
-    if search['two_steps'] and search['candidates'] and not search['told_candidates']:
-        search['told_candidates'] = True
-        term.row('        -> the best %d go on to all users: %s'
-                 % (len(search['candidates']), ', '.join('%d%s' % (p, search['unit']) for p in search['candidates'])))
+                    last = row['gain'] + (' sd ' + row['sd'] if row['sd'] else '') + ' vs likes only'
+                    if percent in search['candidates']:
+                        last += '  <- candidate'
+                term.row(ROW % tuple([label(percent)] + row['values'] + [last]))
+        if not search['told_candidates']:
+            search['told_candidates'] = True
+            term.row('        -> the best %d by mean gain go on to all users: %s'
+                     % (len(search['candidates']), ', '.join('%d%s' % (p, search['unit']) for p in search['candidates'])))
+    # step 2 (or the only step): all users
+    for percent, row in search['all'].items():
+        if ('all', percent) in search['printed']:
+            continue
+        search['printed'].add(('all', percent))
+        if search['two_steps']:
+            header('all', ' %d %s, step 2: the candidates on ALL USERS' % (stage, column))
+        else:
+            header('all', ' %d %s: every cut-off on ALL USERS' % (stage, column))
+        if percent is None:
+            term.row(ROW % tuple([label(None)] + row['values'] + ['baseline (same users)']))
+        elif search['flag']:
+            name = ('%d BIPN ' % stage).ljust(8) + cutoff_name(column, search, percent)
+            term.row(ROW % tuple([name] + row['values'] + [row['gain'] + ' vs likes only']))
+        else:
+            term.row(ROW % tuple([label(percent)] + row['values'] + [row['gain'] + ' vs likes only']))
     if finished and not search['flag'] and search['best'] is not None and search['best'] in search['all']:
         gain = search['all'][search['best']]['gain']
         verdict = '' if gain.startswith('+') and float(gain) > 0 else ', which does not beat likes only'
@@ -444,7 +482,7 @@ def search_stage(column):
         state.progress = 'starting'
 
         def on_line(line):
-            match = re.match(r'=== (sample|all users) (\d+) of (\d+): (.*) ===', line)
+            match = re.match(r'=== (sample \d+/\d+|all users), run (\d+) of (\d+): (.*) ===', line)
             if match:
                 current['name'] = '%s (%s, run %s of %s)' % (
                     match.group(4).replace('like  (plain BIPN)', 'likes only'), match.group(1), match.group(2), match.group(3))
@@ -463,7 +501,8 @@ def search_stage(column):
         command = [sys.executable, '-u', COLUMN_SEARCH, '--column', column, '--device', args.device,
                    '--lr', settings['LR'], '--log_reg', settings['BETA'], '--reg_weight', settings['GAMMA'],
                    '--batch_size', settings['BATCH_SIZE'], '--save_minutes', settings['SAVE_MINUTES'],
-                   '--sample', str(state.sample), '--top', str(state.n_candidates)] + files_argument()
+                   '--sample', str(state.sample), '--repeats', str(state.repeats),
+                   '--top', str(state.n_candidates)] + files_argument()
         code = run(command, BIPN, term, state, on_line)
         read_search_table(search, column)
         print_search_rows(term, state, column, finished=code == 0)
@@ -488,6 +527,7 @@ def main():
         parser.add_argument('--' + part, help='%s CSV; an Explorer window asks for it when left out' % part)
     parser.add_argument('--max_epochs', type=int, help='for a quick test: epoch limit of every LightGCN run')
     parser.add_argument('--sample', type=float, help='for a quick test: share of users of a sample step instead of SEARCH_SAMPLE')
+    parser.add_argument('--repeats', type=int, help='for a quick test: number of samples of a sample step instead of SEARCH_REPEATS')
     parser.add_argument('--status', action='store_true', help='for testing: draw the status line although the output is not a window')
     args = parser.parse_args()
     try:
@@ -497,7 +537,8 @@ def main():
 
     settings = bat_settings()
     sample = args.sample if args.sample else float(settings['SEARCH_SAMPLE'])
-    state = State(args.stages, column_configs(), sample, int(settings['SEARCH_TOP']))
+    repeats = args.repeats if args.repeats else int(settings['SEARCH_REPEATS'])
+    state = State(args.stages, column_configs(), sample, int(settings['SEARCH_TOP']), repeats)
     stages = stages_of(state)
     state.n_stages = len(stages)
     os.makedirs(LOGS, exist_ok=True)

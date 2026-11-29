@@ -4,8 +4,9 @@ rem
 rem   stage 1  LightGCN grid search: 20 combinations; keeps the best hyper-parameters,
 rem            their result and the weights (LightGCN\results)
 rem   stage 2  cut-off search of the derived behavior recently_read:
-rem            step 1  the latest 10, 20, ... 90 percent of each user's rows, on a sample
-rem                    of the users (about 3,500); the best 3 become the candidates
+rem            step 1  the latest 10, 20, ... 90 percent of each user's rows, on 3
+rem                    different samples of the users (about 3,500 each); the 3 with
+rem                    the best mean gain over plain BIPN become the candidates
 rem            step 2  the 3 candidates on all users; the best one is kept
 rem            each compared with plain BIPN ("like" as its only behavior) on the same
 rem            users; plain BIPN on all users is trained here once and reused by stages 3, 4
