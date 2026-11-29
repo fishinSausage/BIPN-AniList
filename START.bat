@@ -1,7 +1,7 @@
 @echo off
 rem AniList baselines: everything in one go. Double-click to run.
 rem
-rem   stage 1  LightGCN grid search: 20 combinations; keeps the best hyper-parameters,
+rem   stage 1  LightGCN focused search: 3 combinations; keeps the best hyper-parameters,
 rem            their result and the weights (LightGCN\results)
 rem   stage 2  cut-off search of the derived behavior recently_read:
 rem            step 1  the latest 10, 20, ... 90 percent of each user's rows, on 3

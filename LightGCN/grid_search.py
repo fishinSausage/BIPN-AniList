@@ -11,9 +11,10 @@ trains LightGCN (lightgcn.py) once for every combination of the two lists below.
   * recall@20 and ndcg@20 on the test rows with eval_like = 1 are reported for the best
     epoch of every combination; they are never used to choose anything
 
-The lists are the ranges searched in the LightGCN paper (Section 4.1.2): the L2
-regularization coefficient lambda and the number of layers K. Everything else is fixed, as
-in the paper; see the top of lightgcn.py. Shorten the lists to make the search faster.
+The default focused search fixes K=3 and searches lambda near the paper's usual best:
+1e-5, 1e-4 and 1e-3. Use --search paper for the original 20 combinations. This reduced
+search is an adaptation for AniList, not a reproduction of the full paper search.
+All other training settings are unchanged; see lightgcn.py.
 
 Safe to stop and start again: finished combinations are skipped. A combination that was
 running when the window was closed starts over.
@@ -29,6 +30,7 @@ import csv
 import itertools
 import json
 import os
+import shutil
 import sys
 import time
 
@@ -37,8 +39,10 @@ import torch
 import lightgcn
 import preprocess
 
-LAMBDAS = [1e-6, 1e-5, 1e-4, 1e-3, 1e-2]   # L2 regularization coefficient
-LAYERS = [1, 2, 3, 4]                      # number of layers K
+SEARCH_SPACES = {
+    'focused': ([1e-5, 1e-4, 1e-3], [3]),
+    'paper': ([1e-6, 1e-5, 1e-4, 1e-3, 1e-2], [1, 2, 3, 4]),
+}
 FIRST = (1e-4, 3)                          # the paper's usual best is tried first
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -91,7 +95,36 @@ def prepare_results(search):
         os.rename(RESULTS, moved)
         print('The results folder was made from other CSV files or settings. It was kept as\n      %s' % moved)
     os.makedirs(RUNS, exist_ok=True)
+    # Older versions kept weights only for the best run. Preserve those weights so
+    # changing the candidate set can still reuse that completed run correctly.
+    if old == search:
+        best = read_json(os.path.join(RESULTS, 'best_result.json'))
+        if best:
+            params = best['best_hyperparameters']
+            saved = run_weights(params['lambda'], params['layers'])
+            source = os.path.join(RESULTS, 'best_model.pth')
+            if os.path.isfile(source) and not os.path.exists(saved):
+                shutil.copyfile(source, saved + '.tmp')
+                replace(saved + '.tmp', saved)
     write_json(os.path.join(RESULTS, 'search.json'), search)
+
+
+def run_weights(lam, layers):
+    return os.path.join(RUNS, run_name(lam, layers) + '.pth')
+
+
+def completed_run(lam, layers):
+    # A metric-only legacy run cannot supply the final model if it wins this search.
+    result = read_json(os.path.join(RUNS, run_name(lam, layers) + '.json'))
+    return result if result and os.path.isfile(run_weights(lam, layers)) else None
+
+
+def save_run_weights(run, data, state):
+    path = run_weights(run['lambda'], run['layers'])
+    torch.save(dict(state, layers=run['layers'], **{'lambda': run['lambda']},
+                    user_ids=torch.from_numpy(data['user_ids']), item_ids=torch.from_numpy(data['item_ids'])),
+               path + '.tmp')
+    replace(path + '.tmp', path)
 
 
 def ranked(done):
@@ -122,19 +155,16 @@ def show(done, total):
     return rows
 
 
-def save_best(best, data, search, state=None):
-    """Remembers the best combination: best_result.json, and best_model.pth when its embeddings are given."""
-    if state is not None:
-        path = os.path.join(RESULTS, 'best_model.pth')
-        torch.save(dict(state, layers=best['layers'], **{'lambda': best['lambda']},
-                        user_ids=torch.from_numpy(data['user_ids']), item_ids=torch.from_numpy(data['item_ids'])),
-                   path + '.tmp')
-        replace(path + '.tmp', path)
+def save_best(best, data, search, candidates):
+    """Keep the metrics and weights of the best run in the selected candidate set."""
+    path = os.path.join(RESULTS, 'best_model.pth')
+    shutil.copyfile(run_weights(best['lambda'], best['layers']), path + '.tmp')
+    replace(path + '.tmp', path)
     write_json(os.path.join(RESULTS, 'best_result.json'), {
         'model': 'LightGCN', 'chosen_by': 'validation ' + lightgcn.SELECT,
         'best_hyperparameters': {'lambda': best['lambda'], 'layers': best['layers']},
         'best_epoch': best['best_epoch'], 'validation': best['validation'], 'test': best['test'],
-        'fixed_settings': search['settings'], 'searched': {'lambda': LAMBDAS, 'layers': LAYERS},
+        'fixed_settings': search['settings'], 'searched': candidates,
         'train_column': preprocess.TRAIN_LIKE_COL, 'answer_column': preprocess.EVAL_LIKE_COL,
         'files': data['files'], 'users': int(data['n_users']), 'titles': int(data['n_items']),
         'train_likes': int(len(data['train_u'])), 'validation_answers': int(len(data['valid_u'])),
@@ -146,6 +176,8 @@ def main():
     for part in preprocess.PARTS:
         parser.add_argument('--' + part, help='%s CSV; an Explorer window asks for it when left out' % part)
     parser.add_argument('--device', default='cuda:0')
+    parser.add_argument('--search', choices=SEARCH_SPACES, default='focused',
+                        help='focused: 3 lambdas at K=3 (default); paper: all 20 combinations')
     parser.add_argument('--max_epochs', type=int, default=lightgcn.MAX_EPOCHS,
                         help='epoch limit of every run (the paper trains up to 1000)')
     args = parser.parse_args()
@@ -164,7 +196,9 @@ def main():
     settings = dict(lightgcn.settings(), max_epochs=args.max_epochs)
     search = {'data': data['key'], 'settings': settings}
     prepare_results(search)
-    combos = list(itertools.product(LAMBDAS, LAYERS))
+    lambdas, layers = SEARCH_SPACES[args.search]
+    candidates = {'profile': args.search, 'lambda': lambdas, 'layers': layers}
+    combos = list(itertools.product(lambdas, layers))
     if FIRST in combos:
         combos.remove(FIRST)
         combos.insert(0, FIRST)
@@ -172,14 +206,18 @@ def main():
     log('\n[4/4] Grid search: %d combinations, device %s (%s), started %s'
         % (len(combos), device, name, time.strftime('%Y-%m-%d %H:%M')))
     log('      To stop, close this window. Start it again to continue.')
+    log('      Search: %s | lambda %s | layers %s' % (args.search, lambdas, layers))
 
-    done = [r for r in (read_json(os.path.join(RUNS, run_name(*c) + '.json')) for c in combos) if r]
+    done = [r for r in (completed_run(*c) for c in combos) if r]
     if done:
         log('%d combinations were already finished and are skipped.' % len(done))
-    failed, seconds = [], []
+        # The previous best may belong to a candidate that this search excludes.
+        save_best(ranked(done)[0], data, search, candidates)
+    failed = []
+    seconds = [r['seconds'] for r in done]
     for lam, layers in combos:
         run_file = os.path.join(RUNS, run_name(lam, layers) + '.json')
-        if os.path.exists(run_file) and read_json(run_file):
+        if completed_run(lam, layers):
             continue
         eta = ''
         if seconds:
@@ -203,8 +241,9 @@ def main():
             RECALL, run['test'][RECALL], NDCG, run['test'][NDCG]))
         seconds.append(result['seconds'])
         done.append(run)
+        save_run_weights(run, data, state)
         if ranked(done)[0] is run:   # best so far: remember it before the run counts as finished
-            save_best(run, data, search, state)
+            save_best(run, data, search, candidates)
         write_json(run_file, run)
         del state
         if device != 'cpu':
@@ -214,7 +253,7 @@ def main():
     if not done:
         sys.exit('\nNo combination finished. Fix the error shown above and start the grid search again.')
     best = show(done, len(combos))[0]
-    save_best(best, data, search)
+    save_best(best, data, search, candidates)
     log('\n============================================================')
     log(' Best hyper-parameters: lambda = %g, layers = %d  (best epoch %d)' % (best['lambda'], best['layers'], best['best_epoch']))
     log(' Validation: %s %.4f | %s %.4f' % (RECALL, best['validation'][RECALL], NDCG, best['validation'][NDCG]))

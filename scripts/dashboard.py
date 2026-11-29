@@ -305,7 +305,7 @@ def bipn_progress(state, line):
 
 def stage_lightgcn(args, term, state, settings):
     state.progress = 'choose the three CSVs in the windows that open'
-    progress = {'done': 0, 'total': 20, 'left': '', 'best': None}
+    progress = {'done': 0, 'total': 3 if args.lightgcn_search == 'focused' else 20, 'left': '', 'best': None}
 
     def describe():
         text = '%d of %d combinations done' % (progress['done'], progress['total'])
@@ -347,7 +347,8 @@ def stage_lightgcn(args, term, state, settings):
             progress['done'] = int(match.group(1))
             state.progress = describe()
 
-    command = [sys.executable, '-u', os.path.join(LIGHTGCN, 'grid_search.py'), '--device', args.device]
+    command = [sys.executable, '-u', os.path.join(LIGHTGCN, 'grid_search.py'), '--device', args.device,
+               '--search', args.lightgcn_search]
     for part in ('train', 'validation', 'test'):
         if getattr(args, part):
             command += ['--' + part, getattr(args, part)]
@@ -520,7 +521,9 @@ def stages_of(state):
 def main():
     parser = argparse.ArgumentParser(description='Run the LightGCN grid search and the column searches '
                                                  'one after another and print their results as one table.')
-    parser.add_argument('--device', default='cuda:0')
+    parser.add_argument('--device', default='auto', help='auto (default), cpu, or a CUDA device such as cuda:0')
+    parser.add_argument('--lightgcn-search', choices=('focused', 'paper'), default='focused',
+                        help='stage 1: focused (3 combinations, default) or paper (20 combinations)')
     parser.add_argument('--stages', type=int, default=1 + len(SEARCH_COLUMNS), choices=range(1, 2 + len(SEARCH_COLUMNS)),
                         help='how many of the stages to run')
     for part in ('train', 'validation', 'test'):
@@ -530,6 +533,20 @@ def main():
     parser.add_argument('--repeats', type=int, help='for a quick test: number of samples of a sample step instead of SEARCH_REPEATS')
     parser.add_argument('--status', action='store_true', help='for testing: draw the status line although the output is not a window')
     args = parser.parse_args()
+    # Child stages run in their own folders; resolve CSVs from the caller's folder first.
+    for part in ('train', 'validation', 'test'):
+        path = getattr(args, part)
+        if path:
+            path = os.path.abspath(os.path.expanduser(path))
+            if not os.path.isfile(path):
+                parser.error('--%s CSV was not found: %s' % (part, path))
+            setattr(args, part, path)
+    import torch
+    if args.device == 'auto':
+        args.device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
+        print('Device: %s' % args.device, flush=True)
+    elif args.device.startswith('cuda') and not torch.cuda.is_available():
+        parser.error('CUDA is unavailable. Use --device cpu or fix the NVIDIA driver.')
     try:
         sys.stdout.reconfigure(errors='replace')   # a character the window cannot show must not stop the run
     except (AttributeError, ValueError):
