@@ -3,28 +3,22 @@ rem AniList baselines: everything in one go. Double-click to run.
 rem
 rem   stage 1  LightGCN grid search: 20 combinations; keeps the best hyper-parameters,
 rem            their result and the weights (LightGCN\results)
-rem   stage 2  plain BIPN, "like" as its only behavior: one training run
-rem            (BIPN\check_point\anilist_likes_result.json)
-rem   stage 3  cut-off search of the derived behavior recently_read:
+rem   stage 2  cut-off search of the derived behavior recently_read:
 rem            step 1  the latest 10, 20, ... 90 percent of each user's rows, on a sample
 rem                    of the users (about 3,500); the best 3 become the candidates
 rem            step 2  the 3 candidates on all users; the best one is kept
-rem            each compared with plain BIPN on the same users
+rem            each compared with plain BIPN ("like" as its only behavior) on the same
+rem            users; plain BIPN on all users is trained here once and reused by stages 3, 4
 rem            (BIPN\recently_read_search_results.csv, BIPN\recently_read_search_best.json)
-rem   stage 4  cut-off search of the derived behavior liked_author (a title by an author
+rem   stage 3  cut-off search of the derived behavior liked_author (a title by an author
 rem            the user likes, judged by the user's other titles by that author): the
 rem            cut-offs above 0, 20, 40, 50 and 90 percent, each on all users; the best
 rem            one is kept, each compared with plain BIPN
 rem            (BIPN\liked_author_search_results.csv, BIPN\liked_author_search_best.json)
-rem   stage 5  cut-off search of the derived behavior liked_genre (the same with the
+rem   stage 4  cut-off search of the derived behavior liked_genre (the same with the
 rem            title's genres): the cut-offs above 10, 20, ... 90 percent, each on all
 rem            users; the best one is kept, each compared with plain BIPN
 rem            (BIPN\liked_genre_search_results.csv, BIPN\liked_genre_search_best.json)
-rem   stage 6  like + favorite: one run on all users, compared with plain BIPN
-rem   stages 7 to 12  like + one status at a time (planning, current, paused, completed,
-rem            repeating, dropped): one run each on all users, compared with plain BIPN.
-rem            Each difference from plain BIPN is what that one behavior adds by itself.
-rem            (BIPN\<name>_search_results.csv and BIPN\<name>_search_best.json for each)
 rem
 rem It asks once for the TRAIN, VALIDATION and TEST csv; all stages read those files
 rem and are scored the same way (recall@20 and ndcg@20 on the rows with eval_like = 1, best

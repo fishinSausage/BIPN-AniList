@@ -7,12 +7,13 @@ double-click START.bat and select the train, validation and test .csv when it as
 | stage | what | what it keeps |
 |---|---|---|
 | 1 | LightGCN grid search (20 combinations) | `LightGCN/results/`: best hyper-parameters, result, weights |
-| 2 | plain BIPN, "like" as its only behavior (one run) | `BIPN/check_point/anilist_likes_result.json` |
-| 3 | cut-off search of the derived behavior `recently_read` | `BIPN/recently_read_search_results.csv`, `BIPN/recently_read_search_best.json` |
-| 4 | cut-off search of the derived behavior `liked_author` | `BIPN/liked_author_search_results.csv`, `BIPN/liked_author_search_best.json` |
-| 5 | cut-off search of the derived behavior `liked_genre` | `BIPN/liked_genre_search_results.csv`, `BIPN/liked_genre_search_best.json` |
-| 6 | like + `favorite` (one run) | `BIPN/favorite_search_results.csv`, `BIPN/favorite_search_best.json` |
-| 7 to 12 | like + one status at a time: `planning`, `current`, `paused`, `completed`, `repeating`, `dropped` (one run each) | `BIPN/<status>_search_results.csv`, `BIPN/<status>_search_best.json` |
+| 2 | cut-off search of the derived behavior `recently_read` | `BIPN/recently_read_search_results.csv`, `BIPN/recently_read_search_best.json` |
+| 3 | cut-off search of the derived behavior `liked_author` | `BIPN/liked_author_search_results.csv`, `BIPN/liked_author_search_best.json` |
+| 4 | cut-off search of the derived behavior `liked_genre` | `BIPN/liked_genre_search_results.csv`, `BIPN/liked_genre_search_best.json` |
+
+Each search compares against plain BIPN ("like" as its only behavior) on the same users.
+Plain BIPN on all users is trained once, in stage 2, and kept in
+`BIPN/check_point/anilist_likes_result.json`; stages 3 and 4 reuse it.
 
 All stages read the same three CSVs and are scored the same way: training likes are the
 train rows with `scaled_like = 1`, the answers are the validation / test rows with
@@ -51,11 +52,11 @@ often than the others (11.9% against 11.0% in the train csv), so a gain from thi
 is not proof that genre taste helps.
 
 Yes / no behaviors have no cut-off (`flag` in `COLUMNS`): one run on all users each.
-`favorite` is the user's favourites; the note that came with the split says favorite is for
-checking and not for training, so treat that stage as a check, not as a model to report.
-The six statuses are each added to "like" by themselves. Because plain BIPN (stage 2) is
-trained on the same users with the same settings, the difference between one of these
-stages and stage 2 is what that one behavior adds. Three limits: a difference below about
+`favorite` and the six statuses (`planning`, `current`, `paused`, `completed`,
+`repeating`, `dropped`) are set up this way; START.bat does not run them, but
+`search_column.bat <name>` does. The note that came with the split says favorite is for
+checking and not for training, so treat a favorite run as a check, not as a model to report.
+Three limits when reading any difference from plain BIPN: a difference below about
 0.002 NDCG@20 is within the noise of a single run; each behavior is tested alone, not in
 combination; and the settings are the ones chosen for likes only.
 

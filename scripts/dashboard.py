@@ -3,9 +3,10 @@
 """What START.bat shows: runs the stages one after another and prints their results as one table.
 
     stage 1      LightGCN grid search                      (LightGCN/grid_search.py)
-    stage 2      plain BIPN, likes only, one training run  (BIPN/data/AniList/data_process.py, BIPN/codes/main.py)
-    stage 3 ...  one stage per derived behavior of SEARCH_COLUMNS: BIPN with that behavior + like,
-                 compared with plain BIPN                  (BIPN/codes/column_search.py)
+    stage 2 ...  one stage per derived behavior of SEARCH_COLUMNS: BIPN with that behavior + like,
+                 compared with plain BIPN (likes only) on the same users (BIPN/codes/column_search.py).
+                 Plain BIPN on all users is trained once, inside the first of these stages, and the
+                 later ones reuse it.
 
 The window shows only three things:
   * the results table: one row is added when a run has finished, in the same columns for every
@@ -38,9 +39,8 @@ import threading
 import time
 import unicodedata
 
-# the derived behaviors that stages 3, 4, ... search, in this order (see BIPN/codes/column_search.py)
-SEARCH_COLUMNS = ['recently_read', 'liked_author', 'liked_genre',
-                  'favorite', 'planning', 'current', 'paused', 'completed', 'repeating', 'dropped']
+# the derived behaviors that stages 2, 3, ... search, in this order (see BIPN/codes/column_search.py)
+SEARCH_COLUMNS = ['recently_read', 'liked_author', 'liked_genre']
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -50,8 +50,6 @@ LOGS = os.path.join(ROOT, 'logs')
 SETUP_BAT = os.path.join(BIPN, 'scripts', 'setup_and_train_anilist.bat')
 LAST_FILES = os.path.join(LIGHTGCN, 'cache', 'last_files.json')          # the CSVs chosen in stage 1
 LIGHTGCN_RESULT = os.path.join(LIGHTGCN, 'results', 'best_result.json')
-BIPN_LIKES_DATA = os.path.join(BIPN, 'data', 'AniList_likes')
-BIPN_LIKES_RESULT = os.path.join(BIPN, 'check_point', 'anilist_likes_result.json')
 COLUMN_SEARCH = os.path.join(BIPN, 'codes', 'column_search.py')
 
 ROW = ' %-30s %-8s %-10s  %-8s %-10s  %s'      # label, validation ndcg, recall, test ndcg, recall, last column
@@ -195,13 +193,13 @@ class State:
         self.n_stages, self.stage, self.title, self.progress = n_stages, 0, '', ''
         self.sample, self.n_candidates = sample, top
         self.files, self.counts, self.described = {}, {}, False
-        self.lightgcn = self.bipn = None                 # the result files of stages 1 and 2
+        self.lightgcn = None                             # the result file of stage 1
         self.tail = collections.deque(maxlen=40)         # the last lines the running stage printed
         self.run = {'epoch': 0, 'best': None, 'best_epoch': 0}   # the BIPN run going on
-        # one search per derived column, stages 3, 4, ...
-        self.columns = [c for c in SEARCH_COLUMNS if c in configs][:max(0, n_stages - 2)]
+        # one search per derived column, stages 2, 3, ...
+        self.columns = [c for c in SEARCH_COLUMNS if c in configs][:max(0, n_stages - 1)]
         self.searches = {}
-        for number, column in enumerate(self.columns, 3):
+        for number, column in enumerate(self.columns, 2):
             config = configs[column]
             self.searches[column] = {
                 'stage': number, 'percents': config['percents'], 'sign': config.get('sign', ''),
@@ -370,45 +368,6 @@ def files_argument():
     return ['--files_json', LAST_FILES] if os.path.exists(LAST_FILES) else []
 
 
-def stage_bipn(args, term, state, settings):
-    state.progress = 'converting the CSVs'
-    state.run = {'epoch': 0, 'best': None, 'best_epoch': 0}
-
-    def on_line(line):
-        text = bipn_progress(state, line)
-        if text:
-            state.progress = text
-        elif 'Already converted' in line or 'written to' in line:
-            state.progress = 'loading the data'
-
-    data_process = os.path.join(BIPN, 'data', 'AniList', 'data_process.py')
-    command = [sys.executable, '-u', data_process, '--behaviors', 'like', '--out', BIPN_LIKES_DATA] + files_argument()
-    if run(command, BIPN, term, state, on_line) != 0:
-        return False
-    state.progress = 'loading the data'
-    os.makedirs(os.path.join(BIPN, 'check_point'), exist_ok=True)
-    command = [sys.executable, '-u', os.path.join(BIPN, 'codes', 'main.py'), '--data_name', 'anilist_likes',
-               '--device', args.device, '--lr', settings['LR'], '--log_reg', settings['BETA'],
-               '--reg_weight', settings['GAMMA'], '--decay', '0', '--batch_size', settings['BATCH_SIZE'],
-               '--model_name', 'anilist_likes', '--resume', '--save_minutes', settings['SAVE_MINUTES']]
-    code = run(command, BIPN, term, state, on_line)
-    result = read_json(BIPN_LIKES_RESULT)
-    try:
-        with open(os.path.join(BIPN_LIKES_DATA, 'data_key.txt')) as f:
-            key = f.read().strip()
-    except OSError:
-        key = None
-    if code != 0 or not result or result.get('settings', {}).get('data_key') != key:
-        return False
-    state.bipn = result
-    describe_data(term, state)
-    term.row(ROW % tuple(['2 BIPN      likes only'] + metrics(result) + ['epoch %s' % result.get('best_epoch', '?')]))
-    if state.lightgcn:
-        diff = ['%+.4f' % (float(b) - float(a)) for a, b in zip(metrics(state.lightgcn), metrics(result))]
-        term.row(ROW % tuple(['             vs LightGCN'] + diff + ['']))
-    return True
-
-
 def read_search_table(search, column):
     """Fills the rows of a cut-off search from <column>_search_results.csv, in the order the runs finished."""
     table = {'sample': {}, 'all': {}}
@@ -449,8 +408,6 @@ def print_search_rows(term, state, column, finished=False):
             if (step, percent) in search['printed']:
                 continue
             search['printed'].add((step, percent))
-            if step == 'all' and percent is None:
-                continue                                   # plain BIPN on all users is already row 2
             if step not in search['headers'] and not search['flag']:
                 search['headers'].add(step)
                 term.row()
@@ -516,16 +473,16 @@ def search_stage(column):
 
 def stages_of(state):
     """(title, function) for every stage that is run."""
-    stages = [('LightGCN grid search', stage_lightgcn), ('plain BIPN, likes only', stage_bipn)]
-    stages += [('BIPN + %s' % column, search_stage(column)) for column in state.columns]
+    stages = [('LightGCN grid search', stage_lightgcn)]
+    stages +=[('BIPN + %s' % column, search_stage(column)) for column in state.columns]
     return stages[:state.n_stages]
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Run the LightGCN grid search, plain BIPN and the column searches '
+    parser = argparse.ArgumentParser(description='Run the LightGCN grid search and the column searches '
                                                  'one after another and print their results as one table.')
     parser.add_argument('--device', default='cuda:0')
-    parser.add_argument('--stages', type=int, default=2 + len(SEARCH_COLUMNS), choices=range(1, 3 + len(SEARCH_COLUMNS)),
+    parser.add_argument('--stages', type=int, default=1 + len(SEARCH_COLUMNS), choices=range(1, 2 + len(SEARCH_COLUMNS)),
                         help='how many of the stages to run')
     for part in ('train', 'validation', 'test'):
         parser.add_argument('--' + part, help='%s CSV; an Explorer window asks for it when left out' % part)
@@ -570,10 +527,9 @@ def main():
         term.row()
         term.row(' All %d stages finished in %s. The results are kept in:' % (len(stages), clock(time.time() - state.started)))
         term.row('   LightGCN\\results\\best_result.json, best_model.pth, grid_results.csv')
-        if len(stages) >= 2:
-            term.row('   BIPN\\check_point\\anilist_likes_result.json')
         if state.columns:
             term.row('   BIPN\\<column>_search_results.csv and BIPN\\<column>_search_best.json for: ' + ', '.join(state.columns))
+            term.row('   BIPN\\check_point\\anilist_likes_result.json (plain BIPN, likes only, all users)')
         term.wait_for_key()
         return 0
     finally:
