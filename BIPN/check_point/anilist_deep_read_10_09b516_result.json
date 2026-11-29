@@ -1,0 +1,29 @@
+{
+ "model_name": "anilist_deep_read_10_09b516",
+ "settings": {
+  "data_name": "anilist_deep_read_10",
+  "behaviors": "['deep_read', 'like']",
+  "embedding_size": "64",
+  "layers": "2",
+  "lr": "0.001",
+  "decay": "0.0",
+  "reg_weight": "0.001",
+  "log_reg": "0.3",
+  "batch_size": "512",
+  "neg_count": "4",
+  "node_dropout": "0.75",
+  "message_dropout": "0.25",
+  "loss_type": "bpr",
+  "data_key": "09b51667f266",
+  "select_metric": "ndcg@20"
+ },
+ "best_epoch": 12,
+ "validation": {
+  "recall@20": 0.3121,
+  "ndcg@20": 0.187
+ },
+ "test": {
+  "recall@20": 0.3173,
+  "ndcg@20": 0.1878
+ }
+}

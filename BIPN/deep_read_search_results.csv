@@ -1,0 +1,12 @@
+step,rank,behaviors,cutoff_percent,best_epoch,validation_ndcg@20,validation_recall@20,test_ndcg@20,test_recall@20,validation_ndcg@20_minus_plain,candidate,best
+sample,,like  (plain BIPN),,15,0.1132,0.2091,0.1225,0.2206,,,
+sample,1,+ deep_read 10%,10,17,0.1400,0.2430,0.1395,0.2446,+0.0268,yes,
+sample,7,+ deep_read 20%,20,3,0.1111,0.2031,0.1108,0.2012,-0.0021,,
+sample,9,+ deep_read 30%,30,3,0.1012,0.1939,0.1085,0.2078,-0.0120,,
+sample,5,+ deep_read 40%,40,2,0.1138,0.2133,0.1160,0.2192,+0.0006,,
+sample,6,+ deep_read 50%,50,5,0.1123,0.2125,0.1198,0.2154,-0.0009,,
+sample,8,+ deep_read 60%,60,3,0.1101,0.2023,0.1139,0.2073,-0.0031,,
+sample,4,+ deep_read 70%,70,13,0.1245,0.2307,0.1254,0.2313,+0.0113,,
+sample,2,+ deep_read 80%,80,17,0.1300,0.2290,0.1306,0.2312,+0.0168,yes,
+sample,3,+ deep_read 90%,90,7,0.1252,0.2229,0.1225,0.2242,+0.0120,yes,
+all,,like  (plain BIPN),,17,0.1766,0.2960,0.1776,0.2987,,,
