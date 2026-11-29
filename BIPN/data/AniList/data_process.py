@@ -42,6 +42,12 @@ They are listed in DERIVED below; to add one, write its function there. So far:
                     at least the cut-off share: progress / chapters >= cut-off.
     reread          titles the user has read again at least cut-off times: repeat >= cut-off,
                     status not PLANNING. Its cut-off is a whole number (1, 2, ...), not a share.
+    favorite        the user marked the title as a favourite (favorite = 1; 0 or empty is not).
+                    No cut-off. The team's note on the split says favorite is for checking,
+                    not for training, so read a result with it as a check only.
+    planning, current, paused, completed, repeating, dropped
+                    the row's status, one status at a time on top of "like". No cut-off.
+                    Comparing each with plain BIPN shows what that status adds by itself.
 codes/column_search.py searches the cut-off of a derived behavior.
 
 Evaluation, the same rules as the LightGCN baseline (LightGCN/preprocess.py):
@@ -166,9 +172,21 @@ def reread(rows, cutoff, info=None):
     return [t for t in rows if rows[t][0] != 'planning' and rows[t][5] >= cutoff]
 
 
+def favorite(rows, cutoff=None, info=None):
+    """Titles the user marked as a favourite."""
+    return [t for t in rows if rows[t][6]]
+
+
+def with_status(name):
+    """The derived behavior 'the row has this status' (planning, current, ...)."""
+    def chosen(rows, cutoff=None, info=None):
+        return [t for t in rows if rows[t][0] == name]
+    return chosen
+
+
 # Derived behaviors: name -> function(rows, cutoff, info) that returns the titles of one user that get
 # the behavior. rows is {title: (status behavior or None, rating behavior or None, updated_at, progress,
-# chapters, repeat)} of the user's train rows; cutoff is the one number that codes/column_search.py
+# chapters, repeat, favorite)} of the user's train rows; cutoff is the one number that codes/column_search.py
 # searches; info holds what is known about the titles ({'authors': {title: author ids}, 'genres':
 # {title: genres}}). Only the train csv may be used, never
 # validation or test, and a row's own like must not decide the row's own behavior.
@@ -178,8 +196,11 @@ DERIVED = {
     'liked_genre': liked_genre,
     'deep_read': deep_read,
     'reread': reread,
+    'favorite': favorite,
 }
+DERIVED.update({name: with_status(name) for name in STATUS_BEHAVIOR.values()})
 COUNT_CUTOFF = ('reread',)   # their cut-off is a whole number of at least 1; for the others it is a share from 0 to 1
+NO_CUTOFF = ('favorite',) + tuple(STATUS_BEHAVIOR.values())   # yes / no behaviors: there is nothing to cut off
 
 
 def listed_files(path):
@@ -312,7 +333,9 @@ def read_train(path):
               'progress', 'chapters', 'repeat']
     f, reader, (iu, im, ist, isc, ifl, iup, ilk, ipr, ich, irp), col = open_csv(path, needed)
     ititle, iauthors, igenres = col.get('media_title'), col.get('authors_json'), col.get('genres_json')
+    ifavorite = col.get('favorite')
     notes['authors_column'], notes['genres_column'] = iauthors is not None, igenres is not None
+    notes['favorite_column'] = ifavorite is not None
     need = max(iu, im, ist, isc, ifl, iup, ilk, ipr, ich, irp) + 1
     with f:
         for row in reader:
@@ -344,7 +367,8 @@ def read_train(path):
                 updated = int(float(row[iup]))
             except ValueError:
                 updated = 0
-            counts = (whole(row[ipr]), whole(row[ich]), whole(row[irp]))
+            counts = (whole(row[ipr]), whole(row[ich]), whole(row[irp]),
+                      1 if ifavorite is not None and len(row) > ifavorite and row[ifavorite].strip() in ('1', '1.0') else 0)
             entries = users.setdefault(user, {})
             if title in entries:                       # the same pair twice: the newer row counts,
                 notes['repeated_pairs'] += 1           # and it is a like if either row is
@@ -409,9 +433,9 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
                 return
     print('Reading %s' % paths['train'], flush=True)
     users, titles, notes, info = read_train(paths['train'])
-    for name, column in (('liked_author', 'authors'), ('liked_genre', 'genres')):
-        if extra == name and not notes[column + '_column']:
-            sys.exit('ERROR: %s needs the %s_json column, which %s does not have.' % (name, column, paths['train']))
+    for name, column in (('liked_author', 'authors_json'), ('liked_genre', 'genres_json'), ('favorite', 'favorite')):
+        if extra == name and not notes[column.replace('_json', '') + '_column']:
+            sys.exit('ERROR: %s needs the %s column, which %s does not have.' % (name, column, paths['train']))
     report = []
 
     def say(line=''):
@@ -459,7 +483,7 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
         for t in sorted(users[u]):
             status, rating = users[u][t][:2]
             for b in (status, rating):
-                if b in lists:
+                if b in lists and b != extra:      # the extra behavior was filled in above, by its own rule
                     lists[b].setdefault(nu, []).append(new_title[t])
 
     # ---- write ---------------------------------------------------------------------
@@ -530,7 +554,7 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
         if b == TARGET:
             note = '   <- target (%s = 1)' % TRAIN_LIKE_COL
         elif b == extra:
-            note = '   <- derived from the train csv, cut-off %g' % cutoff
+            note = '   <- derived from the train csv' + ('' if cutoff is None else ', cut-off %g' % cutoff)
         say('%-14s %12d%s' % (b, sum(len(v) for v in lists[b].values()), note))
     say('%-14s %12d' % ('TOTAL', sum(len(v) for b in behaviors for v in lists[b].values())))
     say()
@@ -568,7 +592,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if not 0 < args.sample <= 1:
         sys.exit('ERROR: --sample must be between 0 and 1')
-    if args.extra in COUNT_CUTOFF:
+    if args.extra in NO_CUTOFF:
+        args.cutoff = None
+    elif args.extra in COUNT_CUTOFF:
         if args.cutoff is None or args.cutoff < 1 or args.cutoff != int(args.cutoff):
             sys.exit('ERROR: --extra %s needs --cutoff, a whole number of 1 or more' % args.extra)
     elif args.extra and (args.cutoff is None or not 0 <= args.cutoff <= 1):

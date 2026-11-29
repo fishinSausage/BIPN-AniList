@@ -20,13 +20,20 @@ rem   stage 5  cut-off search of the derived behavior liked_genre (the same with
 rem            title's genres): the cut-offs above 10, 20, ... 90 percent, each on all
 rem            users; the best one is kept, each compared with plain BIPN
 rem            (BIPN\liked_genre_search_results.csv, BIPN\liked_genre_search_best.json)
+rem   stage 6  like + favorite: one run on all users, compared with plain BIPN
+rem   stages 7 to 12  like + one status at a time (planning, current, paused, completed,
+rem            repeating, dropped): one run each on all users, compared with plain BIPN.
+rem            Each difference from plain BIPN is what that one behavior adds by itself.
+rem            (BIPN\<name>_search_results.csv and BIPN\<name>_search_best.json for each)
 rem
 rem It asks once for the TRAIN, VALIDATION and TEST csv; all stages read those files
 rem and are scored the same way (recall@20 and ndcg@20 on the rows with eval_like = 1, best
 rem epoch by validation ndcg@20).
 rem
-rem The window is split in two: the top part stays in place and shows every model's result
-rem in the same columns, the bottom part shows what the running stage prints.
+rem The window shows only the results table (one row is added when a run has finished, in
+rem the same columns for every model, so it scrolls like any window) and, on its last line,
+rem what is running. Everything the models print, and the details of an error, go to a
+rem log file in the logs folder; the window says which one.
 rem
 rem Safe to close and run again: everything that has finished is skipped.
 rem To run one stage alone, use the start files in LightGCN\scripts and BIPN\scripts.
@@ -42,8 +49,6 @@ set "DEV="
 call "%~dp0BIPN\scripts\setup_and_train_anilist.bat" setup %*
 if errorlevel 1 exit /b 1
 if not defined PYEXE goto fail_files
-rem A window large enough for the summary (39 rows) and the running stage's output.
-mode con: cols=116 lines=54 >nul 2>nul
 "%PYEXE%" "%~dp0scripts\dashboard.py" --device %DEV%
 set "CODE=%errorlevel%"
 rem 0 = all stages finished, 3 = a stage failed; in both cases the screen has already waited

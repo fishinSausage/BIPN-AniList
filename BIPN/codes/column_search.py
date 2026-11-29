@@ -61,6 +61,15 @@ COLUMNS = {
     # the user likes more than N percent of the other titles of the genre; every cut-off on all users,
     # because the effect is too small to rank on a sample. Each step roughly halves the rows it marks.
     'liked_genre': {'percents': [10, 20, 30, 40, 50, 60, 70, 80, 90], 'sign': '>', 'all_users': True},
+    # yes / no behaviors: no cut-off, so one run on all users each (flag). favorite = the user's favourites;
+    # the six statuses, one at a time on top of "like", show what each status adds by itself.
+    'favorite': {'percents': [1], 'flag': True, 'all_users': True},
+    'planning': {'percents': [1], 'flag': True, 'all_users': True},
+    'current': {'percents': [1], 'flag': True, 'all_users': True},
+    'paused': {'percents': [1], 'flag': True, 'all_users': True},
+    'completed': {'percents': [1], 'flag': True, 'all_users': True},
+    'repeating': {'percents': [1], 'flag': True, 'all_users': True},
+    'dropped': {'percents': [1], 'flag': True, 'all_users': True},
 }
 SELECT = 'ndcg@20'    # what main.py chooses the best epoch by (args.select_metric); the cut-offs are compared by it
 OTHER = 'recall@20'
@@ -102,6 +111,7 @@ class Search:
         self.args, self.column = args, args.column
         self.sign = COLUMNS[args.column].get('sign', '')
         self.unit = '' if COLUMNS[args.column].get('count') else '%'
+        self.flag = bool(COLUMNS[args.column].get('flag'))   # a yes / no behavior: one run, no cut-off
         self.files = csv_files(args.files_json)
         self.rows = []   # one per finished run: {'step': 'sample' or 'all', 'percent': None or int, 'result': ...}
         self.candidates, self.best = [], None
@@ -109,13 +119,17 @@ class Search:
         self.best_json = os.path.join(ROOT, '%s_search_best.json' % self.column)
 
     def label(self, percent):
+        if percent is not None and self.flag:
+            return '+ %s' % self.column
         return 'like  (plain BIPN)' if percent is None else '+ %s %s%d%s' % (self.column, self.sign, percent, self.unit)
 
     def convert(self, folder, percent, sample):
         """Converts the CSVs into folder; the converter skips it if it is already done."""
         command = [sys.executable, DATA_PROCESS, '--behaviors', 'like', '--out', folder]
         if percent is not None:
-            command += ['--extra', self.column, '--cutoff', repr(percent / 100.0 if self.unit else percent)]
+            command += ['--extra', self.column]
+            if not self.flag:
+                command += ['--cutoff', repr(percent / 100.0 if self.unit else percent)]
         if sample < 1.0:
             command += ['--sample', repr(sample)]
         for part in PARTS:
@@ -263,9 +277,12 @@ def main():
     else:
         best = ranked[0]['result']
         value = metric(best, 'validation', SELECT)
-        print(' Kept cut-off for %s: %s%d%s  (best on all users of the cut-offs %s)'
-              % (args.column, search.sign, search.best, search.unit,
-                 ', '.join('%s%d%s' % (search.sign, p, search.unit) for p in search.candidates)))
+        if search.flag:
+            print(' %s + like on all users (a yes / no behavior, so there is no cut-off)' % args.column)
+        else:
+            print(' Kept cut-off for %s: %s%d%s  (best on all users of the cut-offs %s)'
+                  % (args.column, search.sign, search.best, search.unit,
+                     ', '.join('%s%d%s' % (search.sign, p, search.unit) for p in search.candidates)))
         if plain:
             base = metric(plain['result'], 'validation', SELECT)
             print(' validation %s %.4f against %.4f for plain BIPN (%+.4f)' % (SELECT, value, base, value - base))

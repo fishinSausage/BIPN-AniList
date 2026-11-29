@@ -1,25 +1,27 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""The screen of START.bat: runs the three stages one after another and keeps their results in sight.
+"""What START.bat shows: runs the stages one after another and prints their results as one table.
 
-    stage 1  LightGCN grid search                      (LightGCN/grid_search.py)
-    stage 2  plain BIPN, likes only, one training run  (BIPN/data/AniList/data_process.py, BIPN/codes/main.py)
-    stage 3  cut-off search of the derived behavior recently_read (BIPN/codes/column_search.py):
-             every cut-off on a sample of the users, then the best few on all users
-    stage 4  cut-off search of the derived behavior liked_author: five cut-offs, each on all users
-    stage 5  cut-off search of the derived behavior liked_genre: nine cut-offs, each on all users
+    stage 1      LightGCN grid search                      (LightGCN/grid_search.py)
+    stage 2      plain BIPN, likes only, one training run  (BIPN/data/AniList/data_process.py, BIPN/codes/main.py)
+    stage 3 ...  one stage per derived behavior of SEARCH_COLUMNS: BIPN with that behavior + like,
+                 compared with plain BIPN                  (BIPN/codes/column_search.py)
 
-The window is split in two. The top part never scrolls: one row per model that shows
-"waiting", then "running" with its progress, then the result, in the same columns for every
-model so that they can be compared at a glance. The bottom part shows what the running
-stage prints.
+The window shows only three things:
+  * the results table: one row is added when a run has finished, in the same columns for every
+    model. Nothing is redrawn, so the window scrolls like any other and old rows stay above.
+  * one line at the bottom that says what is running right now
+  * a short message if a stage fails
+Everything the stages print themselves (every epoch, every warning, the full error text) goes to
+a log file in the logs folder; its path is shown at the top.
 
-All stages read the same train, validation and test csv (chosen once, in stage 1) and
-are scored the same way. BIPN's settings, the sample share of stage 3 (SEARCH_SAMPLE) and
-the number of cut-offs that go on to all users (SEARCH_TOP) are the ones at the top of
+All stages read the same train, validation and test csv (chosen once, in stage 1) and are scored
+the same way. BIPN's settings, the sample share of a two-step search (SEARCH_SAMPLE) and the
+number of cut-offs that go on to all users (SEARCH_TOP) are the ones at the top of
 BIPN/scripts/setup_and_train_anilist.bat.
 
-Safe to stop and start again: every stage skips what it has already finished.
+Safe to stop and start again: every stage skips what it has already finished, and its rows are
+printed again.
 """
 import argparse
 import codecs
@@ -36,13 +38,15 @@ import threading
 import time
 import unicodedata
 
-# the derived behaviors that stages 3, 4, ... search, in this order
-SEARCH_COLUMNS = ['recently_read', 'liked_author', 'liked_genre']
+# the derived behaviors that stages 3, 4, ... search, in this order (see BIPN/codes/column_search.py)
+SEARCH_COLUMNS = ['recently_read', 'liked_author', 'liked_genre',
+                  'favorite', 'planning', 'current', 'paused', 'completed', 'repeating', 'dropped']
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LIGHTGCN = os.path.join(ROOT, 'LightGCN')
 BIPN = os.path.join(ROOT, 'BIPN')
+LOGS = os.path.join(ROOT, 'logs')
 SETUP_BAT = os.path.join(BIPN, 'scripts', 'setup_and_train_anilist.bat')
 LAST_FILES = os.path.join(LIGHTGCN, 'cache', 'last_files.json')          # the CSVs chosen in stage 1
 LIGHTGCN_RESULT = os.path.join(LIGHTGCN, 'results', 'best_result.json')
@@ -51,10 +55,8 @@ BIPN_LIKES_RESULT = os.path.join(BIPN, 'check_point', 'anilist_likes_result.json
 COLUMN_SEARCH = os.path.join(BIPN, 'codes', 'column_search.py')
 
 ROW = ' %-30s %-8s %-10s  %-8s %-10s  %s'      # label, validation ndcg, recall, test ndcg, recall, last column
-STYLES = {'bold': '1', 'dim': '2', 'yellow': '33', 'green': '32', 'red': '31'}
 ANSI = re.compile(r'\x1b\[[0-9;?]*[A-Za-z]')
 LOG_PREFIX = re.compile(r'^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+ \| \w+\s*\| \S+ - ')   # time | level | place - of BIPN's log
-BLOCKS = {code: '#' for code in range(0x2580, 0x25A0)}   # the blocks of a progress bar, as plain '#'
 
 
 def read_json(path):
@@ -110,7 +112,6 @@ def metrics(result):
     return [f4(result[part][key]) for part in ('validation', 'test') for key in ('ndcg@20', 'recall@20')]
 
 
-# ---- the screen ------------------------------------------------------------------------------
 def fit(text, cells):
     """text cut so that it takes at most this many screen cells (Korean and other wide characters take two)."""
     used, kept = 0, []
@@ -123,99 +124,56 @@ def fit(text, cells):
     return ''.join(kept)
 
 
-def enable_vt():
-    """True if the console understands cursor movement (Windows 10 and later, after switching it on)."""
-    if not sys.stdout.isatty():
-        return False
-    if os.name != 'nt':
-        return True
-    try:
-        import ctypes
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.GetStdHandle(-11)
-        mode = ctypes.c_uint32()
-        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
-            return False
-        return bool(kernel32.SetConsoleMode(handle, mode.value | 0x0004))
-    except Exception:
-        return False
+# ---- the window and the log file ----------------------------------------------------------------
+class Terminal:
+    """Prints table rows that stay, and one status line at the bottom that is rewritten in place.
 
-
-class Screen:
-    """A top part that stays in place and a bottom part that scrolls.
-
-    Without a console that can do this (output sent to a file, very old Windows), everything
-    is printed as plain lines, and the top part only when a stage starts or ends.
+    The status line is only drawn in a real console window; with the output sent to a file there
+    are only the rows. Everything given to log() goes to the log file, never to the window.
     """
 
-    def __init__(self, top_wanted, forced_size=None):
-        self.top_wanted, self.forced = top_wanted, forced_size
-        self.vt = True if forced_size else enable_vt()
-        self.out = sys.stdout
-        self.history = collections.deque(maxlen=300)
-        self.last_top, self.size, self.width = None, None, 116
-        if self.vt:
-            self.layout()
+    def __init__(self, log_path, force_status=False):
+        self.live = force_status or sys.stdout.isatty()
+        self.status_text = ''
+        self.log_path = log_path
+        self.log_file = open(log_path, 'a', encoding='utf-8')
 
-    def measure(self):
-        if self.forced:
-            return self.forced
-        size = shutil.get_terminal_size((116, 42))
-        return size.columns, size.lines
+    def width(self):
+        return max(40, shutil.get_terminal_size((120, 30)).columns)
 
-    def layout(self):
-        """Clears the window and reserves the top part; called again when the window is resized."""
-        self.size = self.measure()
-        self.width, self.height = self.size
-        self.top = max(1, min(self.top_wanted, self.height - 3))
-        self.out.write('\x1b[r\x1b[2J\x1b[%d;%dr\x1b[%d;1H' % (self.top + 1, self.height, self.height))
-        for text in list(self.history)[-(self.height - self.top - 1):]:
-            self.out.write('\x1b[%d;1H\x1b[2K%s\n' % (self.height, fit(text, self.width - 1)))
-        self.last_top = None
-        self.out.flush()
+    def _wipe(self):
+        if self.live and self.status_text:
+            sys.stdout.write('\r' + ' ' * (self.width() - 1) + '\r')
 
-    def draw_top(self, lines, plain_too=False):
-        """lines: (text, style or None) for every row of the top part."""
-        if not self.vt:
-            if plain_too:
-                self.out.write('\n' + '\n'.join(text for text, _ in lines) + '\n\n')
-                self.out.flush()
-            return
-        if self.measure() != self.size:
-            self.layout()
-        if lines == self.last_top:
-            return
-        shown = lines[:self.top - 1] + lines[-1:] if len(lines) > self.top else lines
-        parts = []
-        for row, (text, style) in enumerate(shown, 1):
-            text = fit(text, self.width - 1)
-            if style:
-                text = '\x1b[%sm%s\x1b[0m' % (STYLES[style], text)
-            parts.append('\x1b[%d;1H\x1b[2K%s' % (row, text))
-        self.out.write(''.join(parts) + '\x1b[%d;1H' % self.height)
-        self.out.flush()
-        self.last_top = lines
+    def _draw(self):
+        if self.live and self.status_text:
+            sys.stdout.write('\r' + fit(self.status_text, self.width() - 1))
+        sys.stdout.flush()
 
-    def log(self, text):
-        """A finished line of the running stage: goes to the bottom part and scrolls it."""
-        self.history.append(text)
-        if self.vt:
-            self.out.write('\x1b[%d;1H\x1b[2K%s\n' % (self.height, fit(text, self.width - 1)))
-        else:
-            self.out.write(text + '\n')
-        self.out.flush()
+    def row(self, text=''):
+        """A line that stays in the window (and is copied to the log file)."""
+        self._wipe()
+        sys.stdout.write(text + '\n')
+        self._draw()
+        self.log('[window] ' + text)
 
     def status(self, text):
-        """A line that keeps being rewritten (a progress bar): shown on the last line without scrolling."""
-        if self.vt:
-            self.out.write('\x1b[%d;1H\x1b[2K%s' % (self.height, fit(text, self.width - 1)))
-            self.out.flush()
+        """What is running right now: replaces the line at the bottom."""
+        if text != self.status_text:
+            self._wipe()
+            self.status_text = text
+            self._draw()
+
+    def log(self, text):
+        self.log_file.write(text + '\n')
+        self.log_file.flush()
 
     def wait_for_key(self):
         """Keeps the window open until a key is pressed (only when a person is at the keyboard)."""
-        if self.forced or not (self.vt and sys.stdin and sys.stdin.isatty()):
+        self.status('')
+        if not (sys.stdout.isatty() and sys.stdin and sys.stdin.isatty()):
             return
-        self.log('Press any key to close this window.')
+        self.row(' Press any key to close this window.')
         try:
             import msvcrt
             msvcrt.getch()
@@ -226,140 +184,63 @@ class Screen:
                 pass
 
     def close(self):
-        """Gives the whole window back to whatever runs next."""
-        if self.vt:
-            self.out.write('\x1b[r\x1b[%d;1H' % self.height)
-            self.out.flush()
+        self.status('')
+        self.log_file.close()
 
 
 # ---- what is known so far ----------------------------------------------------------------------
 class State:
     def __init__(self, n_stages, configs, sample, top):
-        self.started, self.n_stages, self.stage = time.time(), n_stages, 0
+        self.started, self.stage_started = time.time(), time.time()
+        self.n_stages, self.stage, self.title, self.progress = n_stages, 0, '', ''
         self.sample, self.n_candidates = sample, top
-        self.finished = self.failed = False
-        self.files, self.counts = {}, {}
-        # per stage: status = waiting / running / done / failed, text = what a running stage is doing
-        self.lightgcn = {'status': 'waiting', 'text': '', 'result': None}
-        self.bipn = {'status': 'waiting', 'text': '', 'result': None}
-        # one search per derived column, stages 3, 4, ...: the rows of each step ({percent, or None for
-        # plain BIPN: row}), the candidates, the kept cut-off and the run going on (step, percent)
+        self.files, self.counts, self.described = {}, {}, False
+        self.lightgcn = self.bipn = None                 # the result files of stages 1 and 2
+        self.tail = collections.deque(maxlen=40)         # the last lines the running stage printed
+        self.run = {'epoch': 0, 'best': None, 'best_epoch': 0}   # the BIPN run going on
+        # one search per derived column, stages 3, 4, ...
         self.columns = [c for c in SEARCH_COLUMNS if c in configs][:max(0, n_stages - 2)]
         self.searches = {}
         for number, column in enumerate(self.columns, 3):
             config = configs[column]
             self.searches[column] = {
-                'status': 'waiting', 'text': '', 'sample': {}, 'all': {}, 'candidates': [], 'best': None,
-                'current': None, 'stage': number, 'percents': config['percents'], 'sign': config.get('sign', ''),
-                'two_steps': sample < 1.0 and not config.get('all_users')}
-        self.run = {'epoch': 0, 'best': None, 'best_epoch': 0}                   # the BIPN run going on
+                'stage': number, 'percents': config['percents'], 'sign': config.get('sign', ''),
+                'flag': bool(config.get('flag')), 'unit': '' if config.get('count') else '%',
+                'two_steps': sample < 1.0 and not config.get('all_users'),
+                'sample': {}, 'all': {}, 'candidates': [], 'best': None,     # read from the search's results file
+                'printed': set(), 'headers': set(), 'told_candidates': False}
 
 
-def build_top(state, width):
-    """The rows of the top part, as (text, style). Always the same number of rows."""
-    wide = max(60, width - 2)
-    now = time.time() - state.started
-    if state.failed:
-        right = 'stopped at stage %d of %d - %s' % (state.stage, state.n_stages, clock(now))
-    elif state.finished:
-        right = 'all %d stages finished - %s' % (state.n_stages, clock(now))
-    else:
-        right = 'stage %d of %d - elapsed %s' % (max(state.stage, 1), state.n_stages, clock(now))
-    title = ' AniList baselines'
-    lines = [(title + ' ' * max(1, wide - len(title) - len(right)) + right, 'bold')]
+def show_status(term, state):
+    """The line at the bottom: which stage, what it is doing, for how long."""
+    if not state.stage:
+        return
+    now = time.time()
+    term.status(' > stage %d of %d: %s - %s   [this stage %s, in total %s]'
+                % (state.stage, state.n_stages, state.title, state.progress or 'starting',
+                   clock(now - state.stage_started), clock(now - state.started)))
+
+
+def describe_data(term, state):
+    """Once, as soon as the CSVs have been read: which files and how much data, then the head of the table."""
+    if state.described:
+        return
+    state.described = True
     if state.files:
         info = ' ' + ' - '.join(os.path.basename(state.files[p]) for p in ('train', 'validation', 'test') if p in state.files)
         if state.counts.get('users'):
             info += '    {:,} users - {:,} titles'.format(state.counts['users'], state.counts['titles'])
         if state.counts.get('likes'):
             info += ' - {:,} train likes'.format(state.counts['likes'])
-    else:
-        info = ' CSVs: choose the train, validation and test csv in the windows that open'
-    lines += [(info, None), (' ' + '-' * wide, 'dim')]
-    over = state.finished or state.failed
-
-    def text_row(label, text, style):
-        return (' %-30s %s' % (label, text), style)
-
-    def idle(label, text='waiting'):
-        return text_row(label, 'not run' if over else text, 'dim')
-
-    def stage_row(label, stage, extra):
-        if stage['status'] == 'done' and stage['result']:
-            return (ROW % tuple([label] + metrics(stage['result']) + [extra]), None)
-        if stage['status'] == 'running':
-            return text_row(label, 'running - %s' % (stage['text'] or 'starting'), 'yellow')
-        if stage['status'] == 'failed':
-            return text_row(label, 'FAILED - see the messages below', 'red')
-        return idle(label)
-
-    def search_row(search, label, step, percent, last, style=None):
-        """A row of a cut-off search: its numbers when the run has finished, otherwise what it is doing."""
-        row = search[step].get(percent)
-        if row:
-            return (ROW % tuple([label] + row['values'] + [last(row)]), style)
-        if search['current'] == (step, percent) and search['status'] == 'running':
-            return text_row(label, 'running - %s' % (search['text'] or 'starting'), 'yellow')
-        if search['current'] == (step, percent) and search['status'] == 'failed':
-            return text_row(label, 'FAILED - see the messages below', 'red')
-        return idle(label)
-
-    # ---- all users: LightGCN, plain BIPN and, from stage 3, the candidates -------------------
-    lines.append((' %-30s %-19s  %-19s' % ('ALL USERS', 'validation', 'test'), 'bold'))
-    lines.append((ROW % ('', 'NDCG@20', 'Recall@20', 'NDCG@20', 'Recall@20', 'best setting'), None))
-    lg, bp = state.lightgcn, state.bipn
-    extra = ''
-    if lg['result']:
-        best = lg['result'].get('best_hyperparameters', {})
-        extra = 'lambda %g - %s layers - epoch %s' % (best.get('lambda', 0), best.get('layers', '?'), lg['result'].get('best_epoch', '?'))
-    lines.append(stage_row('1 LightGCN  grid search', lg, extra))
-    lines.append(stage_row('2 BIPN      likes only', bp, 'epoch %s' % (bp['result'] or {}).get('best_epoch', '?')))
-    if lg['result'] and bp['result'] and lg['status'] == bp['status'] == 'done':
-        diff = ['%+.4f' % (float(b) - float(a)) for a, b in zip(metrics(lg['result']), metrics(bp['result']))]
-        lines.append((ROW % tuple(['             vs LightGCN'] + diff + ['']), 'dim'))
-    else:
-        lines.append(('', None))
-    for column in state.columns:
-        search = state.searches[column]
-        name = '+ %s %s' % (column, search['sign'])
-        shown = search['candidates'] if search['two_steps'] else search['percents']
-        slots = state.n_candidates if search['two_steps'] else len(search['percents'])
-        for slot in range(slots):
-            head = '%d BIPN  ' % search['stage'] if slot == 0 else '        '
-            if slot < len(shown):
-                percent = shown[slot]
-                is_best = search['best'] == percent
-                lines.append(search_row(search, '%s%s%d%%' % (head, name, percent), 'all', percent,
-                                        lambda row, b=is_best: row['gain'] + ' vs likes only' + ('  <- best' if b else ''),
-                                        'green' if is_best else None))
-            elif search['status'] == 'failed' and not shown and slot == 0:
-                lines.append(text_row('%s%s' % (head, name), 'FAILED - see the messages below', 'red'))
-            else:
-                lines.append(idle('%s%s..%%' % (head, name), 'waiting - one of the best %d of the sample below' % slots))
-    lines.append((' ' + '-' * wide, 'dim'))
-
-    # ---- step 1 of a two-step search: every cut-off on a sample of the users ------------------
-    for column in state.columns:
-        search = state.searches[column]
-        if not search['two_steps']:
-            continue
-        block = '%g%% USER SAMPLE' % (100 * state.sample)
-        lines.append((' %-30s %-19s  %-19s  %s' % (block, 'validation', 'test',
-                                                 'picks the %d that go on to all users' % state.n_candidates), 'bold'))
-        lines.append((ROW % ('', 'NDCG@20', 'Recall@20', 'NDCG@20', 'Recall@20', 'vs likes only'), None))
-        lines.append(search_row(search, '        likes only', 'sample', None, lambda row: 'baseline (same users)'))
-        for percent in search['percents']:
-            is_candidate = percent in search['candidates']
-            lines.append(search_row(search, '        + %s %s%d%%' % (column, search['sign'], percent), 'sample', percent,
-                                    lambda row, c=is_candidate: row['gain'] + ('  <- candidate' if c else ''),
-                                    'green' if is_candidate else None))
-    lines.append((' ' + '=' * wide, None))
-    return lines
+        term.row(info)
+    term.row()
+    term.row(' %-30s %-19s  %-19s' % ('ALL USERS', 'validation', 'test'))
+    term.row(ROW % ('', 'NDCG@20', 'Recall@20', 'NDCG@20', 'Recall@20', ''))
 
 
 # ---- running a stage ---------------------------------------------------------------------------
 def reader(pipe, events):
-    """Turns what a stage prints into ('line', text) and ('status', text) events; ('end', None) when it stops."""
+    """Turns what a stage prints into ('line', text) events; ('end', None) when it stops. Progress bars are dropped."""
     decoder = codecs.getincrementaldecoder('utf-8')('replace')
     text, after_cr = '', False
     while True:
@@ -373,8 +254,7 @@ def reader(pipe, events):
             elif char == '\r':
                 after_cr = True
             else:
-                if after_cr:                       # a carriage return without a line feed: a progress bar
-                    events.put(('status', text))
+                if after_cr:                       # a carriage return without a line feed: a progress bar being redrawn
                     text, after_cr = '', False
                 text += char
     if text:
@@ -382,32 +262,32 @@ def reader(pipe, events):
     events.put(('end', None))
 
 
-def run(command, cwd, screen, state, on_line):
-    """Runs one step of a stage, feeding its output to the bottom part and to on_line. Returns its exit code."""
+def run(command, cwd, term, state, on_line):
+    """Runs one step of a stage. Its output goes to the log file and to on_line. Returns its exit code."""
     env = dict(os.environ, PYTHONUNBUFFERED='1', PYTHONIOENCODING='utf-8')
+    term.log('\n$ ' + ' '.join(command))
     process = subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=0)
     events = queue.Queue()
     threading.Thread(target=reader, args=(process.stdout, events), daemon=True).start()
     while True:
         try:
-            kind, text = events.get(timeout=0.5)
+            kind, text = events.get(timeout=1.0)
         except queue.Empty:
             kind, text = 'tick', None
         if kind == 'end':
             break
-        if text is not None:
-            text = LOG_PREFIX.sub('', ANSI.sub('', text)).replace('\t', '    ').translate(BLOCKS).rstrip()
         if kind == 'line':
-            screen.log(text)
+            text = LOG_PREFIX.sub('', ANSI.sub('', text)).replace('\t', '    ').rstrip()
+            term.log(text)
+            if text:
+                state.tail.append(text)
             on_line(text)
-        elif kind == 'status' and text:
-            screen.status(text)
-        screen.draw_top(build_top(state, screen.width))
+        show_status(term, state)
     return process.wait()
 
 
 def bipn_progress(state, line):
-    """Follows a BIPN training run through what main.py logs. Returns the text for a 'running' row."""
+    """Follows a BIPN training run through what main.py logs. Returns the text for the status line."""
     match = re.search(r'epoch (\d+) [\d.]+s Train loss', line)
     if match:
         state.run['epoch'] = int(match.group(1))
@@ -417,21 +297,20 @@ def bipn_progress(state, line):
     if 'Reading ' in line or 'million rows read' in line:
         return 'converting the CSVs'
     if state.run['best'] is not None:
-        return 'epoch %d done - best NDCG@20 so far %.4f (epoch %d)' % (state.run['epoch'], state.run['best'], state.run['best_epoch'])
+        return 'epoch %d done, best NDCG@20 so far %.4f (epoch %d)' % (state.run['epoch'], state.run['best'], state.run['best_epoch'])
     if state.run['epoch']:
         return 'epoch %d done' % state.run['epoch']
     return None
 
 
-def stage_lightgcn(args, screen, state, settings):
-    stage = state.lightgcn
-    stage.update(status='running', text='choose the three CSVs in the windows that open')
+def stage_lightgcn(args, term, state, settings):
+    state.progress = 'choose the three CSVs in the windows that open'
     progress = {'done': 0, 'total': 20, 'left': '', 'best': None}
 
     def describe():
-        text = '%d of %d done' % (progress['done'], progress['total'])
+        text = '%d of %d combinations done' % (progress['done'], progress['total'])
         if progress['best']:   # taken from what the search prints; its result file is only read when it has ended
-            text += ' - best NDCG@20 so far %s' % progress['best']
+            text += ', best NDCG@20 so far %s' % progress['best']
         return text + progress['left']
 
     def on_line(line):
@@ -445,27 +324,28 @@ def stage_lightgcn(args, screen, state, settings):
         if match:
             state.counts['likes'] = int(match.group(1))
         if line.startswith('[3/4]'):
-            stage['text'] = 'reading the CSVs'
+            state.progress = 'reading the CSVs'
         match = re.match(r'\[4/4\] Grid search: (\d+) combinations', line)
         if match:
             progress['total'] = int(match.group(1))
-            stage['text'] = describe()
+            describe_data(term, state)
+            state.progress = describe()
         match = re.match(r'(\d+) combinations were already finished', line)
         if match:
             progress['done'] = int(match.group(1))
-            stage['text'] = describe()
+            state.progress = describe()
         if re.match(r'=== \d+ of \d+:', line):
             left = re.search(r'about ([\d.]+) hours left', line)
-            progress['left'] = ' - about %s h left' % left.group(1) if left else ''
-            stage['text'] = describe()
+            progress['left'] = ', about %s h left' % left.group(1) if left else ''
+            state.progress = describe()
         match = re.match(r'best so far: .* validation ndcg@20 ([\d.]+)', line)
         if match:
             progress['best'] = match.group(1)
-            stage['text'] = describe()
+            state.progress = describe()
         match = re.match(r'(\d+) of (\d+) combinations finished', line)
         if match:
             progress['done'] = int(match.group(1))
-            stage['text'] = describe()
+            state.progress = describe()
 
     command = [sys.executable, '-u', os.path.join(LIGHTGCN, 'grid_search.py'), '--device', args.device]
     for part in ('train', 'validation', 'test'):
@@ -473,11 +353,16 @@ def stage_lightgcn(args, screen, state, settings):
             command += ['--' + part, getattr(args, part)]
     if args.max_epochs:
         command += ['--max_epochs', str(args.max_epochs)]
-    code = run(command, LIGHTGCN, screen, state, on_line)
+    code = run(command, LIGHTGCN, term, state, on_line)
     result = read_json(LIGHTGCN_RESULT)
     if code != 0 or not result:
         return False
-    stage['result'] = result
+    state.lightgcn = result
+    describe_data(term, state)
+    best = result.get('best_hyperparameters', {})
+    term.row(ROW % tuple(['1 LightGCN  grid search'] + metrics(result)
+                         + ['lambda %g - %s layers - epoch %s' % (best.get('lambda', 0), best.get('layers', '?'),
+                                                                 result.get('best_epoch', '?'))]))
     return True
 
 
@@ -485,29 +370,28 @@ def files_argument():
     return ['--files_json', LAST_FILES] if os.path.exists(LAST_FILES) else []
 
 
-def stage_bipn(args, screen, state, settings):
-    stage = state.bipn
-    stage.update(status='running', text='converting the CSVs')
+def stage_bipn(args, term, state, settings):
+    state.progress = 'converting the CSVs'
     state.run = {'epoch': 0, 'best': None, 'best_epoch': 0}
 
     def on_line(line):
         text = bipn_progress(state, line)
         if text:
-            stage['text'] = text
+            state.progress = text
         elif 'Already converted' in line or 'written to' in line:
-            stage['text'] = 'loading the data'
+            state.progress = 'loading the data'
 
     data_process = os.path.join(BIPN, 'data', 'AniList', 'data_process.py')
     command = [sys.executable, '-u', data_process, '--behaviors', 'like', '--out', BIPN_LIKES_DATA] + files_argument()
-    if run(command, BIPN, screen, state, on_line) != 0:
+    if run(command, BIPN, term, state, on_line) != 0:
         return False
-    stage['text'] = 'loading the data'
+    state.progress = 'loading the data'
     os.makedirs(os.path.join(BIPN, 'check_point'), exist_ok=True)
     command = [sys.executable, '-u', os.path.join(BIPN, 'codes', 'main.py'), '--data_name', 'anilist_likes',
                '--device', args.device, '--lr', settings['LR'], '--log_reg', settings['BETA'],
                '--reg_weight', settings['GAMMA'], '--decay', '0', '--batch_size', settings['BATCH_SIZE'],
                '--model_name', 'anilist_likes', '--resume', '--save_minutes', settings['SAVE_MINUTES']]
-    code = run(command, BIPN, screen, state, on_line)
+    code = run(command, BIPN, term, state, on_line)
     result = read_json(BIPN_LIKES_RESULT)
     try:
         with open(os.path.join(BIPN_LIKES_DATA, 'data_key.txt')) as f:
@@ -516,12 +400,17 @@ def stage_bipn(args, screen, state, settings):
         key = None
     if code != 0 or not result or result.get('settings', {}).get('data_key') != key:
         return False
-    stage['result'] = result
+    state.bipn = result
+    describe_data(term, state)
+    term.row(ROW % tuple(['2 BIPN      likes only'] + metrics(result) + ['epoch %s' % result.get('best_epoch', '?')]))
+    if state.lightgcn:
+        diff = ['%+.4f' % (float(b) - float(a)) for a, b in zip(metrics(state.lightgcn), metrics(result))]
+        term.row(ROW % tuple(['             vs LightGCN'] + diff + ['']))
     return True
 
 
 def read_search_table(search, column):
-    """Fills the rows of a cut-off search from <column>_search_results.csv."""
+    """Fills the rows of a cut-off search from <column>_search_results.csv, in the order the runs finished."""
     table = {'sample': {}, 'all': {}}
     candidates, best = [], None
     try:
@@ -544,51 +433,97 @@ def read_search_table(search, column):
     search['best'] = best
 
 
+def cutoff_name(column, search, percent):
+    """How a run of a column is called in the table: '+ recently_read 30%', '+ liked_author >40%', '+ favorite'."""
+    if search['flag']:
+        return '+ %s' % column
+    return '+ %s %s%d%s' % (column, search['sign'], percent, search['unit'])
+
+
+def print_search_rows(term, state, column, finished=False):
+    """Adds the rows of a cut-off search that have finished since the last call."""
+    search = state.searches[column]
+    stage = search['stage']
+    for step in ('sample', 'all'):
+        for percent, row in search[step].items():
+            if (step, percent) in search['printed']:
+                continue
+            search['printed'].add((step, percent))
+            if step == 'all' and percent is None:
+                continue                                   # plain BIPN on all users is already row 2
+            if step not in search['headers'] and not search['flag']:
+                search['headers'].add(step)
+                term.row()
+                if step == 'sample':
+                    term.row(' %d %s, step 1: every cut-off on a %g%% USER SAMPLE (not comparable with the rows above)'
+                             % (stage, column, 100 * state.sample))
+                elif search['two_steps']:
+                    term.row(' %d %s, step 2: the candidates on ALL USERS' % (stage, column))
+                else:
+                    term.row(' %d %s: every cut-off on ALL USERS' % (stage, column))
+            if percent is None:
+                term.row(ROW % tuple(['        likes only'] + row['values'] + ['baseline (same users)']))
+            elif search['flag']:
+                label = ('%d BIPN ' % stage).ljust(8) + cutoff_name(column, search, percent)
+                term.row(ROW % tuple([label] + row['values'] + [row['gain'] + ' vs likes only']))
+            else:
+                term.row(ROW % tuple(['        ' + cutoff_name(column, search, percent)] + row['values']
+                                     + [row['gain'] + ' vs likes only']))
+    if search['two_steps'] and search['candidates'] and not search['told_candidates']:
+        search['told_candidates'] = True
+        term.row('        -> the best %d go on to all users: %s'
+                 % (len(search['candidates']), ', '.join('%d%s' % (p, search['unit']) for p in search['candidates'])))
+    if finished and not search['flag'] and search['best'] is not None and search['best'] in search['all']:
+        gain = search['all'][search['best']]['gain']
+        verdict = '' if gain.startswith('+') and float(gain) > 0 else ', which does not beat likes only'
+        term.row('        -> best: %s (%s vs likes only%s)' % (cutoff_name(column, search, search['best']), gain, verdict))
+
+
 def search_stage(column):
     """The stage that searches the cut-off of one derived column."""
-    def stage_search(args, screen, state, settings):
-        stage = state.searches[column]
-        stage.update(status='running', text='starting')
+    def stage_search(args, term, state, settings):
+        search = state.searches[column]
+        current = {'name': 'likes only'}
+        state.progress = 'starting'
 
         def on_line(line):
             match = re.match(r'=== (sample|all users) (\d+) of (\d+): (.*) ===', line)
             if match:
-                percent = re.search(r'\+ \w+ >?(\d+)%', match.group(4))
-                stage['current'] = ('sample' if match.group(1) == 'sample' else 'all',
-                                    int(percent.group(1)) if percent else None)
-                stage['text'] = 'converting the CSVs'
+                current['name'] = '%s (%s, run %s of %s)' % (
+                    match.group(4).replace('like  (plain BIPN)', 'likes only'), match.group(1), match.group(2), match.group(3))
+                current['text'] = 'converting the CSVs'
                 state.run = {'epoch': 0, 'best': None, 'best_epoch': 0}
             text = bipn_progress(state, line)
             if text:
-                stage['text'] = text
+                current['text'] = text
             elif 'Already converted' in line or 'written to' in line:
-                stage['text'] = 'loading the data'
+                current['text'] = 'loading the data'
+            state.progress = '%s, %s' % (current['name'], current.get('text', 'starting'))
             if re.match(r'\d+ runs finished', line) or line.startswith('Candidates for step 2'):
-                read_search_table(stage, column)
+                read_search_table(search, column)
+                print_search_rows(term, state, column)
 
         command = [sys.executable, '-u', COLUMN_SEARCH, '--column', column, '--device', args.device,
                    '--lr', settings['LR'], '--log_reg', settings['BETA'], '--reg_weight', settings['GAMMA'],
                    '--batch_size', settings['BATCH_SIZE'], '--save_minutes', settings['SAVE_MINUTES'],
                    '--sample', str(state.sample), '--top', str(state.n_candidates)] + files_argument()
-        code = run(command, BIPN, screen, state, on_line)
-        read_search_table(stage, column)
-        if code == 0:
-            stage['current'] = None
+        code = run(command, BIPN, term, state, on_line)
+        read_search_table(search, column)
+        print_search_rows(term, state, column, finished=code == 0)
         return code == 0
     return stage_search
 
 
 def stages_of(state):
-    """(title, the stage's entry in the state, function) for every stage that is run."""
-    stages = [('LightGCN grid search', state.lightgcn, stage_lightgcn),
-              ('plain BIPN baseline (likes only)', state.bipn, stage_bipn)]
-    stages += [('%s cut-off search' % column, state.searches[column], search_stage(column)) for column in state.columns]
+    """(title, function) for every stage that is run."""
+    stages = [('LightGCN grid search', stage_lightgcn), ('plain BIPN, likes only', stage_bipn)]
+    stages += [('BIPN + %s' % column, search_stage(column)) for column in state.columns]
     return stages[:state.n_stages]
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Run the LightGCN grid search, plain BIPN and the cut-off searches '
-                                                 'one after another, with a summary that stays in sight.')
+    parser = argparse.ArgumentParser(description='Run the LightGCN grid search, plain BIPN and the column searches '
+                                                 'one after another and print their results as one table.')
     parser.add_argument('--device', default='cuda:0')
     parser.add_argument('--stages', type=int, default=2 + len(SEARCH_COLUMNS), choices=range(1, 3 + len(SEARCH_COLUMNS)),
                         help='how many of the stages to run')
@@ -596,7 +531,7 @@ def main():
         parser.add_argument('--' + part, help='%s CSV; an Explorer window asks for it when left out' % part)
     parser.add_argument('--max_epochs', type=int, help='for a quick test: epoch limit of every LightGCN run')
     parser.add_argument('--sample', type=float, help='for a quick test: share of users of a sample step instead of SEARCH_SAMPLE')
-    parser.add_argument('--size', help='for testing the layout: draw for a window of this size, e.g. 116x42')
+    parser.add_argument('--status', action='store_true', help='for testing: draw the status line although the output is not a window')
     args = parser.parse_args()
     try:
         sys.stdout.reconfigure(errors='replace')   # a character the window cannot show must not stop the run
@@ -607,43 +542,42 @@ def main():
     sample = args.sample if args.sample else float(settings['SEARCH_SAMPLE'])
     state = State(args.stages, column_configs(), sample, int(settings['SEARCH_TOP']))
     stages = stages_of(state)
-    forced = tuple(int(x) for x in args.size.lower().split('x')) if args.size else None
-    screen = Screen(len(build_top(state, 116)), forced)
-
-    def refresh(plain_too=False):
-        screen.draw_top(build_top(state, screen.width), plain_too)
-
+    state.n_stages = len(stages)
+    os.makedirs(LOGS, exist_ok=True)
+    log_path = os.path.join(LOGS, time.strftime('start_%Y-%m-%d_%H-%M-%S.log'))
+    term = Terminal(log_path, force_status=args.status)
     try:
-        refresh()
-        for number, (title, entry, function) in enumerate(stages, 1):
-            state.stage = number
-            screen.log('')
-            screen.log('######## stage %d of %d: %s ########' % (number, len(stages), title))
-            refresh()
-            ok = function(args, screen, state, settings)
-            entry['status'] = 'done' if ok else 'failed'
-            if not ok:
-                state.failed = True
-                refresh(plain_too=True)
-                screen.log('')
-                screen.log('Stage %d did not finish. The message above says why.' % number)
-                screen.log('Fix it and start START.bat again: everything that has finished is skipped.')
-                screen.wait_for_key()
+        term.row(' AniList baselines - %d stages - started %s' % (len(stages), time.strftime('%Y-%m-%d %H:%M')))
+        term.row(' This window shows the results and, on the last line, what is running.')
+        term.row(' Everything the models print, and the details of an error, are in the log file:')
+        term.row('   ' + log_path)
+        for number, (title, function) in enumerate(stages, 1):
+            state.stage, state.title, state.progress, state.stage_started = number, title, 'starting', time.time()
+            state.tail.clear()
+            term.log('\n######## stage %d of %d: %s ########' % (number, len(stages), title))
+            show_status(term, state)
+            if not function(args, term, state, settings):
+                term.status('')
+                term.row()
+                term.row(' Stage %d of %d (%s) FAILED after %s.' % (number, len(stages), title, clock(time.time() - state.stage_started)))
+                for text in list(state.tail)[-6:]:
+                    term.row('   | ' + text)
+                term.row(' The full messages are in the log file: ' + log_path)
+                term.row(' Fix it and start START.bat again: everything that has finished is skipped.')
+                term.wait_for_key()
                 return 3
-            refresh(plain_too=True)
-        state.finished = True
-        refresh(plain_too=True)
-        screen.log('')
-        screen.log('All %d stages finished. The results are kept in:' % len(stages))
-        screen.log('  LightGCN\\results\\best_result.json, best_model.pth, grid_results.csv')
-        if args.stages >= 2:
-            screen.log('  BIPN\\check_point\\anilist_likes_result.json')
-        for column in state.columns:
-            screen.log('  BIPN\\%s_search_results.csv and %s_search_best.json' % (column, column))
-        screen.wait_for_key()
+        term.status('')
+        term.row()
+        term.row(' All %d stages finished in %s. The results are kept in:' % (len(stages), clock(time.time() - state.started)))
+        term.row('   LightGCN\\results\\best_result.json, best_model.pth, grid_results.csv')
+        if len(stages) >= 2:
+            term.row('   BIPN\\check_point\\anilist_likes_result.json')
+        if state.columns:
+            term.row('   BIPN\\<column>_search_results.csv and BIPN\\<column>_search_best.json for: ' + ', '.join(state.columns))
+        term.wait_for_key()
         return 0
     finally:
-        screen.close()
+        term.close()
 
 
 if __name__ == '__main__':

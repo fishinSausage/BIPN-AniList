@@ -14,6 +14,7 @@ BIPN/data/AniList_*/
 # Each teammate's runs write their own.
 check_point/
 log/
+logs/
 grid_search_results.csv
 *_search_results.csv
 *_search_best.json
