@@ -37,13 +37,19 @@ class BIPN(nn.Module):
         self.user_embedding = nn.Embedding(self.n_users + 1, self.embedding_size, padding_idx=0)
         self.item_embedding = nn.Embedding(self.n_items + 1, self.embedding_size, padding_idx=0)
         self.bhv_embs = nn.Parameter(torch.eye(len(self.behaviors)))
-        self.global_Graph = LightGCN(self.device, self.layers, self.n_users + 1, self.n_items + 1, dataset.all_inter_matrix)
-        self.behavior_Graph = LightGCN(self.device, self.layers, self.n_users + 1, self.n_items + 1, dataset.inter_matrix[-1])
+        self.global_Graph = LightGCN(self.device, self.layers, self.n_users + 1, self.n_items + 1, dataset.all_inter_matrix,
+                                     getattr(args, 'graph', 'bipn'))
+        self.behavior_Graph = LightGCN(self.device, self.layers, self.n_users + 1, self.n_items + 1, dataset.inter_matrix[-1],
+                                       getattr(args, 'graph', 'bipn'))
 
         self.RZ = nn.Linear(2 * self.embedding_size + len(self.behaviors), 2 * self.embedding_size, bias=False)
         self.U = nn.Linear(2 * self.embedding_size + len(self.behaviors), self.embedding_size, bias=False)
 
         self.reg_weight = args.reg_weight
+        self.reg = getattr(args, 'reg', 'bipn')
+        self.mix = getattr(args, 'mix', 'bipn')
+        self.point = getattr(args, 'point', 'sum')
+        self.gen_loss = getattr(args, 'gen_loss', 'none')
         self.layers = args.layers
         self.bpr_loss = BPRLoss()
         self.emb_loss = EmbLoss()
@@ -108,6 +114,9 @@ class BIPN(nn.Module):
 
         u_final[mask] = 0
         u_final = torch.sum(u_final, dim=1)
+        if self.point == 'mean':
+            # Eq. 10 sums over the liked titles, so the point vector grows with the number of likes; mean keeps its size
+            u_final = u_final / degree.clamp(min=1)
         lamb = 1 / (degree + 1e-8)
         u_final = u_final.unsqueeze(1)
         u_final = u_final
@@ -146,6 +155,8 @@ class BIPN(nn.Module):
             i_emb = item_embedding[item_samples]
 
             u_point, lamb = self.user_agg_item(user_samples, u_emb, item_embedding)
+            if self.mix == 'general':
+                lamb = torch.ones_like(lamb)  # diagnosis only: the point part is left out of the score
             u_gen_emb = u_emb + user_buy_embedding[user_samples].unsqueeze(1)
             i_final = i_emb + item_buy_embedding[item_samples]
             score_point = torch.sum((u_point * i_emb), dim=-1)
@@ -153,7 +164,16 @@ class BIPN(nn.Module):
             bpr_scores = (1 - lamb) * score_point + lamb * score_gen
             p_scores, n_scores = torch.chunk(bpr_scores, 2, dim=-1)
             bpr_loss += self.bpr_loss(p_scores, n_scores)
-        emb_loss = self.emb_loss(self.user_embedding.weight, self.item_embedding.weight)
+            if self.gen_loss == 'bpr':
+                # the mixed score gives the general part a gradient of only 1/N_u; train it on its own as well
+                g_p, g_n = torch.chunk(score_gen, 2, dim=-1)
+                bpr_loss += self.bpr_loss(g_p, g_n)
+        if self.reg == 'lightgcn' and pair_samples.shape[0] > 0:
+            # LightGCN: 0.5 * squared L2 of the batch's layer-0 embeddings (user, liked, not liked) / batch size
+            emb_loss = 0.5 * (self.user_embedding(user_samples).pow(2).sum()
+                              + self.item_embedding(item_samples).pow(2).sum()) / len(user_samples)
+        else:
+            emb_loss = self.emb_loss(self.user_embedding.weight, self.item_embedding.weight)
         loss = self.log_reg * log_loss + (1 - self.log_reg) * bpr_loss + self.reg_weight * emb_loss
 
         return loss
@@ -185,6 +205,8 @@ class BIPN(nn.Module):
             degree = [len(x) for x in user_item_set]
             degree = torch.tensor(degree).unsqueeze(-1).to(self.device)
             lamb = 1/(degree + 1e-8)
+            if self.mix == 'general':
+                lamb = torch.ones_like(lamb)  # diagnosis only: the point part is left out of the score
 
             user_embedding = user_embedding + user_buy_embedding
             user_embedding = lamb * user_embedding

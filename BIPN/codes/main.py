@@ -41,6 +41,23 @@ if __name__ == '__main__':
     parser.add_argument('--reg_weight', type=float, default=1e-3, help='')
     parser.add_argument('--log_reg', type=float, default=0.5, help='')
     parser.add_argument('--layers', type=int, default=2)
+    parser.add_argument('--graph', type=str, default='bipn', choices=['bipn', 'lightgcn', 'paper', 'paper_norm'],
+                        help='bipn: graph layer of the BIPN code; lightgcn: mean of the layers, no normalize per layer; '
+                             'paper: layer l weighted 1/(l+1) as in Eq. 3 of the BCIPM paper, no normalize per layer; '
+                             'paper_norm: paper with the weights divided by their sum')
+    parser.add_argument('--reg', type=str, default='bipn', choices=['bipn', 'lightgcn'],
+                        help='bipn: EmbLoss of all embeddings; lightgcn: squared L2 of the batch layer-0 embeddings')
+    parser.add_argument('--mix', type=str, default='bipn', choices=['bipn', 'general'],
+                        help='bipn: score = (1 - 1/N_u) * point + 1/N_u * general (paper Eq. 12); '
+                             'general: only the general (graph) part, for diagnosis')
+    parser.add_argument('--gen_loss', type=str, default='none', choices=['none', 'bpr'],
+                        help='none: BPR on the mixed score only (paper); bpr: also BPR on the general score alone, '
+                             'so the general part is trained for heavy users too (lambda = 1/N_u is small for them)')
+    parser.add_argument('--point', type=str, default='sum', choices=['sum', 'mean'],
+                        help='point part of a user over the liked titles - sum: paper Eq. 10; mean: sum / number of likes')
+    parser.add_argument('--pair_sampling', type=str, default='bipn', choices=['bipn', 'uniform'],
+                        help='user of each BPR pair - bipn: the user of the train row (heavy users more often); '
+                             'uniform: any user with a like, equally often (LightGCN sampler)')
     parser.add_argument('--node_dropout', type=float, default=0.75)
     parser.add_argument('--message_dropout', type=float, default=0.25)
     parser.add_argument('--omega', type=float, default=1)
@@ -62,6 +79,10 @@ if __name__ == '__main__':
     parser.add_argument('--test_batch_size', type=int, default=1024, help='')
     parser.add_argument('--min_epoch', type=str, default=5, help='')
     parser.add_argument('--epochs', type=int, default=200, help='')
+    parser.add_argument('--patience', type=int, default=5,
+                        help='stop after this many epochs in a row without a better validation score')
+    parser.add_argument('--num_workers', type=int, default=0,
+                        help='processes that make the training samples (0: the training process itself)')
     parser.add_argument('--model_path', type=str, default='./check_point', help='')
     parser.add_argument('--check_point', type=str, default='', help='')
     parser.add_argument('--model_name', type=str, default='tmall', help='')

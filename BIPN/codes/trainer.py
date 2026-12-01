@@ -37,6 +37,8 @@ class Trainer(object):
         self.test_batch_size = args.test_batch_size
         self.min_epoch = args.min_epoch
         self.epochs = args.epochs
+        self.patience = getattr(args, 'patience', 5)
+        self.num_workers = getattr(args, 'num_workers', 0)
         self.model_path = args.model_path
         self.model_name = args.model_name
 
@@ -117,7 +119,8 @@ class Trainer(object):
     def train_model(self):
         train_dataset_loader = DataLoader(dataset=self.dataset.behavior_dataset(),
                                           batch_size=self.batch_size,
-                                          shuffle=True)
+                                          shuffle=True, num_workers=self.num_workers,
+                                          persistent_workers=self.num_workers > 0)
 
         start_epoch, start_batch, loss_sum = 0, 0, 0.0
         if self.resume:
@@ -163,7 +166,7 @@ class Trainer(object):
                     self.best_dict = validate_metric_dict
                     self.best_model = copy.deepcopy(self.model)
                     self.best_epoch = epoch
-                if epoch - self.best_epoch > 4:
+                if epoch - self.best_epoch >= self.patience:
                     stop = True
             if self.resume:
                 self.save_progress(epoch + 1, 0, 0.0)
@@ -182,7 +185,7 @@ class Trainer(object):
             with open(self.result_path, 'w', encoding='utf-8') as f:
                 json.dump({'model_name': self.model_name, 'settings': self.settings,
                            'best_epoch': self.best_epoch + 1, 'validation': self._plain(self.best_dict),
-                           'test': self._plain(self.final_test)}, f, indent=1)
+                           'test': self._plain(self.final_test), 'patience': self.patience}, f, indent=1)
             self.save_progress(self.epochs, 0, 0.0, finished=True)
 
     def _train_one_epoch(self, behavior_dataset_loader, epoch, start_batch=0, loss_sum=0.0):

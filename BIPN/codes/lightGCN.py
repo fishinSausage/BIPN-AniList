@@ -16,14 +16,16 @@ class LightGCN(nn.Module):
     interaction_matrix: coo_matrix
     '''
 
-    def __init__(self, device, n_layers, n_users, n_items, interaction_matrix):
+    def __init__(self, device, n_layers, n_users, n_items, interaction_matrix, graph='bipn'):
         super(LightGCN, self).__init__()
         self.device = device
         self.n_layers = n_layers
         self.user_count = n_users
         self.item_count = n_items
         self.interaction_matrix = interaction_matrix
-        self.A_adj_matrix = self._get_a_adj_matrix()
+        self.graph = graph
+        # moved to the device once here: the .to(self.device) calls in forward are then no copy
+        self.A_adj_matrix = self._get_a_adj_matrix().coalesce().to(device)
 
 
     def _get_a_adj_matrix(self):
@@ -51,6 +53,23 @@ class LightGCN(nn.Module):
         return A_sparse
 
     def forward(self, in_embs):
+        if self.graph == 'lightgcn':
+            # LightGCN paper: the mean of the layers 0..K, no normalize per layer
+            result = [in_embs]
+            for i in range(self.n_layers):
+                in_embs = torch.sparse.mm(self.A_adj_matrix.to(self.device), in_embs)
+                result.append(in_embs)
+            return torch.stack(result, dim=0).mean(dim=0)
+        if self.graph in ('paper', 'paper_norm'):
+            # BCIPM paper, Eq. 2-3: layer l weighted 1/(l+1), summed, no normalize per layer
+            result = in_embs
+            for i in range(self.n_layers):
+                in_embs = torch.sparse.mm(self.A_adj_matrix.to(self.device), in_embs)
+                result = result + in_embs / (i + 2)
+            if self.graph == 'paper_norm':
+                # the same weights divided by their sum (as LightGCN's 1/(K+1) sum to 1): same mix, size of one layer
+                result = result / sum(1 / (i + 1) for i in range(self.n_layers + 1))
+            return result
 
         result = [in_embs]
         for i in range(self.n_layers):

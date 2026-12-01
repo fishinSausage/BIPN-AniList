@@ -1,3 +1,6 @@
 # Windows batch files need Windows line endings (CRLF) to run correctly.
 # This keeps them that way on every checkout, whatever each person's git settings are.
 *.bat text eol=crlf
+
+# Shell scripts need Unix line endings (LF), or bash stops at the first line.
+BIPN/scripts/run_all_behaviors.sh text eol=lf

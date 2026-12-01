@@ -36,13 +36,16 @@ class TestDate(Dataset):
 
 
 class BehaviorDate(Dataset):
-    def __init__(self, user_count, item_count, pos_sampling, neg_count, behavior_dict=None, behaviors=None):
+    def __init__(self, user_count, item_count, pos_sampling, neg_count, behavior_dict=None, behaviors=None,
+                 pair_sampling='bipn'):
         self.user_count = user_count
         self.item_count = item_count
         self.pos_sampling = pos_sampling
         self.behavior_dict = behavior_dict
         self.behaviors = behaviors
         self.neg_count = neg_count
+        self.pair_sampling = pair_sampling
+        self.pair_users = [int(u) for u, items in behavior_dict[behaviors[-1]].items() if items]
 
     def __getitem__(self, idx):
         # generate positive and negative samples pairs under each behavior
@@ -62,6 +65,10 @@ class BehaviorDate(Dataset):
             neg[-1] = 0
             total.append(neg)
 
+        if self.pair_sampling == 'uniform':
+            # LightGCN sampler: the user of the BPR pair is any user with a like, equally often
+            u_id = random.choice(self.pair_users)
+            all_inter = self.behavior_dict['all'].get(str(u_id), None)
         buy_inter = self.behavior_dict[self.behaviors[-1]].get(str(u_id), None)
         if buy_inter is None:
             signal = [0, 0, 0, 0]
@@ -70,7 +77,7 @@ class BehaviorDate(Dataset):
             n_item = random.randint(1, self.item_count)
             while np.isin(n_item, all_inter):
                 n_item = random.randint(1, self.item_count)
-            signal = [pos[0], p_item, n_item, 0]
+            signal = [u_id, p_item, n_item, 0]
 
         total.append(signal)
 
@@ -88,6 +95,7 @@ class DataSet(object):
         self.path = args.data_path
         self.loss_type = args.loss_type
         self.neg_count = args.neg_count
+        self.pair_sampling = getattr(args, 'pair_sampling', 'bipn')
 
         self.__get_count()
         self.__get_pos_sampling()
@@ -233,7 +241,8 @@ class DataSet(object):
 
 
     def behavior_dataset(self):
-        return BehaviorDate(self.user_count, self.item_count, self.pos_sampling, self.neg_count, self.train_behavior_dict, self.behaviors)
+        return BehaviorDate(self.user_count, self.item_count, self.pos_sampling, self.neg_count, self.train_behavior_dict, self.behaviors,
+                            self.pair_sampling)
 
 
     def validate_dataset(self):
