@@ -1,0 +1,30 @@
+{
+ "model_name": "anilist_high_progress_10_ccb5c4",
+ "settings": {
+  "data_name": "anilist_high_progress_10",
+  "behaviors": "['high_progress', 'like']",
+  "embedding_size": "64",
+  "layers": "2",
+  "lr": "0.001",
+  "decay": "0.0",
+  "reg_weight": "0.001",
+  "log_reg": "0.3",
+  "batch_size": "512",
+  "neg_count": "4",
+  "node_dropout": "0.75",
+  "message_dropout": "0.25",
+  "loss_type": "bpr",
+  "data_key": "ccb5c450dcdf",
+  "select_metric": "ndcg@20"
+ },
+ "best_epoch": 11,
+ "validation": {
+  "recall@20": 0.3577,
+  "ndcg@20": 0.2181
+ },
+ "test": {
+  "recall@20": 0.3625,
+  "ndcg@20": 0.2197
+ },
+ "patience": 5
+}
