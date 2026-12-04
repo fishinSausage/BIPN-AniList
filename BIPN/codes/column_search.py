@@ -60,6 +60,8 @@ COLUMNS = {
     'liked_author': {'percents': [0, 20, 40, 50, 90], 'sign': '>', 'all_users': True},
     # unfinished titles of 20+ chapters of which the user has read at least N percent
     'deep_read': {'percents': [10, 20, 30, 40, 50, 60, 70, 80, 90]},
+    # read titles (progress > 0) whose percentile rank by progress among the user's read titles is >= N percent
+    'high_progress': {'percents': [10, 20, 30, 40, 50, 60, 70, 80, 90]},
     # titles the user has read again at least N times; only 4 cut-offs, so each is run on all users
     'reread': {'percents': [1, 2, 3, 4], 'count': True, 'all_users': True},
     # the user likes more than N percent of the other titles of the genre; every cut-off on all users,

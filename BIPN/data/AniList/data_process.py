@@ -40,6 +40,10 @@ They are listed in DERIVED below; to add one, write its function there. So far:
     deep_read       titles the user is reading or stopped reading (status CURRENT, PAUSED or
                     DROPPED) that have at least 20 chapters and of which the user has read
                     at least the cut-off share: progress / chapters >= cut-off.
+    high_progress   titles the user has read more of than most of the user's other titles: among
+                    the user's train rows with progress > 0, the title's percentile rank by
+                    progress (share of these titles with less progress, ties counted half) is
+                    at least the cut-off. 0.1 marks about 90% of the read titles, 0.9 about 10%.
     reread          titles the user has read again at least cut-off times: repeat >= cut-off,
                     status not PLANNING. Its cut-off is a whole number (1, 2, ...), not a share.
     favorite        the user marked the title as a favourite (favorite = 1; 0 or empty is not).
@@ -61,6 +65,7 @@ User and title numbers are renumbered 1..N; user_ids.csv and title_ids.csv map t
 to the AniList ids.
 """
 import argparse
+import bisect
 import collections
 import csv
 import hashlib
@@ -167,6 +172,15 @@ def deep_read(rows, cutoff, info=None):
             and rows[t][3] / rows[t][4] >= cutoff]
 
 
+def high_progress(rows, cutoff, info=None):
+    """Read titles (progress > 0) whose percentile rank by progress among the user's read titles is >= cutoff (0..1)."""
+    read = sorted(rows[t][3] for t in rows if rows[t][3] > 0)
+    def rank(p):   # share of the read titles with less progress, ties counted half (mid-rank)
+        low, high = bisect.bisect_left(read, p), bisect.bisect_right(read, p)
+        return (low + high) / 2 / len(read)
+    return [t for t in rows if rows[t][3] > 0 and rank(rows[t][3]) >= cutoff]
+
+
 def reread(rows, cutoff, info=None):
     """Titles the user has read again at least cutoff times (1, 2, ...); planned titles are left out."""
     return [t for t in rows if rows[t][0] != 'planning' and rows[t][5] >= cutoff]
@@ -195,6 +209,7 @@ DERIVED = {
     'liked_author': liked_author,
     'liked_genre': liked_genre,
     'deep_read': deep_read,
+    'high_progress': high_progress,
     'reread': reread,
     'favorite': favorite,
 }
