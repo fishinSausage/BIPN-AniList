@@ -46,7 +46,16 @@ They are listed in DERIVED below; to add one, write its function there. So far:
                     at least the cut-off. 0.1 marks about 90% of the read titles, 0.9 about 10%.
     reread          titles the user has read again at least cut-off times: repeat >= cut-off,
                     status not PLANNING. Its cut-off is a whole number (1, 2, ...), not a share.
-    favorite        the user marked the title as a favourite (favorite = 1; 0 or empty is not).
+    silent_drop     a title still marked as reading (status CURRENT) that the user has not
+                    touched for at least the cut-off, in days (a whole number, 1 or more),
+                    counted back from the user's latest updated_at over all of the user's train
+                    rows: the user kept using the list but left this title alone. Rows without
+                    an updated_at are never silent_drop.
+    engaged_span    a title the user kept coming back to: at least the cut-off, in days (a whole
+                    number, 1 or more), from the day the entry was added (created_at) to its last
+                    edit (updated_at). Status not PLANNING. Rows without a created_at or an
+                    updated_at are never engaged_span. Needs the created_at column.
+    favorite       the user marked the title as a favourite (favorite = 1; 0 or empty is not).
                     No cut-off. The team's note on the split says favorite is for checking,
                     not for training, so read a result with it as a check only.
     planning, current, paused, completed, repeating, dropped
@@ -186,6 +195,22 @@ def reread(rows, cutoff, info=None):
     return [t for t in rows if rows[t][0] != 'planning' and rows[t][5] >= cutoff]
 
 
+def silent_drop(rows, cutoff, info=None):
+    """CURRENT titles the user has left untouched for at least cutoff days, counted back from the user's
+    latest updated_at over all train rows. Uses no score, so a row's own like does not decide it."""
+    latest = max(rows[t][2] for t in rows)
+    return [t for t in rows if rows[t][0] == 'current' and rows[t][2] > 0
+            and (latest - rows[t][2]) / 86400.0 >= cutoff - 1e-9]
+
+
+def engaged_span(rows, cutoff, info=None):
+    """Titles (not PLANNING) the user kept editing for at least cutoff days: from created_at (added to the
+    list) to updated_at (last edit). Uses no score, so a row's own like does not decide it. A score given
+    later also moves updated_at, but on the train csv the share of scored rows barely grows with the span."""
+    return [t for t in rows if rows[t][0] is not None and rows[t][0] != 'planning' and rows[t][2] > 0
+            and rows[t][7] > 0 and (rows[t][2] - rows[t][7]) / 86400.0 >= cutoff - 1e-9]
+
+
 def favorite(rows, cutoff=None, info=None):
     """Titles the user marked as a favourite."""
     return [t for t in rows if rows[t][6]]
@@ -200,7 +225,7 @@ def with_status(name):
 
 # Derived behaviors: name -> function(rows, cutoff, info) that returns the titles of one user that get
 # the behavior. rows is {title: (status behavior or None, rating behavior or None, updated_at, progress,
-# chapters, repeat, favorite)} of the user's train rows; cutoff is the one number that codes/column_search.py
+# chapters, repeat, favorite, created_at or 0)} of the user's train rows; cutoff is the one number that codes/column_search.py
 # searches; info holds what is known about the titles ({'authors': {title: author ids}, 'genres':
 # {title: genres}}). Only the train csv may be used, never
 # validation or test, and a row's own like must not decide the row's own behavior.
@@ -212,9 +237,11 @@ DERIVED = {
     'high_progress': high_progress,
     'reread': reread,
     'favorite': favorite,
+    'silent_drop': silent_drop,
+    'engaged_span': engaged_span,
 }
 DERIVED.update({name: with_status(name) for name in STATUS_BEHAVIOR.values()})
-COUNT_CUTOFF = ('reread',)   # their cut-off is a whole number of at least 1; for the others it is a share from 0 to 1
+COUNT_CUTOFF = ('reread', 'silent_drop', 'engaged_span')   # their cut-off is a whole number of at least 1; for the others it is a share from 0 to 1
 NO_CUTOFF = ('favorite',) + tuple(STATUS_BEHAVIOR.values())   # yes / no behaviors: there is nothing to cut off
 
 
@@ -351,7 +378,9 @@ def read_train(path):
     ifavorite = col.get('favorite')
     notes['authors_column'], notes['genres_column'] = iauthors is not None, igenres is not None
     notes['favorite_column'] = ifavorite is not None
-    need = max(iu, im, ist, isc, ifl, iup, ilk, ipr, ich, irp) + 1
+    icreated = col.get('created_at')
+    notes['created_at_column'] = icreated is not None
+    need =max(iu, im, ist, isc, ifl, iup, ilk, ipr, ich, irp) + 1
     with f:
         for row in reader:
             notes['rows'] += 1
@@ -382,8 +411,15 @@ def read_train(path):
                 updated = int(float(row[iup]))
             except ValueError:
                 updated = 0
+            created = 0
+            if icreated is not None and len(row) > icreated:
+                try:
+                    created = int(float(row[icreated]))
+                except ValueError:
+                    created = 0
             counts = (whole(row[ipr]), whole(row[ich]), whole(row[irp]),
-                      1 if ifavorite is not None and len(row) > ifavorite and row[ifavorite].strip() in ('1', '1.0') else 0)
+                      1 if ifavorite is not None and len(row) > ifavorite and row[ifavorite].strip() in ('1', '1.0') else 0,
+                      created)
             entries = users.setdefault(user, {})
             if title in entries:                       # the same pair twice: the newer row counts,
                 notes['repeated_pairs'] += 1           # and it is a like if either row is
@@ -437,9 +473,11 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
         behaviors = behaviors[:-1] + [extra, behaviors[-1]]   # the target stays the last one
     else:
         cutoff = None
-    data_key = hashlib.sha1(json.dumps([[file_key(paths[part]) for part in PARTS], sample, seed, behaviors,
-                                        cutoff,
-                                        TRAIN_LIKE_COL, EVAL_LIKE_COL, DISLIKE_MAX]).encode('utf-8')).hexdigest()[:12]
+    key_parts = [[file_key(paths[part]) for part in PARTS], sample, seed, behaviors, cutoff,
+                 TRAIN_LIKE_COL, EVAL_LIKE_COL, DISLIKE_MAX]
+    if extra == 'engaged_span':          # only here, so that every other conversion keeps its key
+        key_parts += ['created_at to updated_at', 'not planning']
+    data_key = hashlib.sha1(json.dumps(key_parts).encode('utf-8')).hexdigest()[:12]
     key_file = os.path.join(out_dir, 'data_key.txt')
     if os.path.exists(os.path.join(out_dir, 'split_report.txt')) and os.path.exists(key_file):
         with open(key_file) as f:
@@ -448,7 +486,8 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
                 return
     print('Reading %s' % paths['train'], flush=True)
     users, titles, notes, info = read_train(paths['train'])
-    for name, column in (('liked_author', 'authors_json'), ('liked_genre', 'genres_json'), ('favorite', 'favorite')):
+    for name, column in (('liked_author', 'authors_json'), ('liked_genre', 'genres_json'), ('favorite', 'favorite'),
+                         ('engaged_span', 'created_at')):
         if extra == name and not notes[column.replace('_json', '') + '_column']:
             sys.exit('ERROR: %s needs the %s column, which %s does not have.' % (name, column, paths['train']))
     report = []
@@ -601,7 +640,7 @@ if __name__ == '__main__':
     parser.add_argument('--extra', choices=sorted(DERIVED),
                         help='one more behavior, derived from the train csv with --cutoff')
     parser.add_argument('--cutoff', type=float, help='with --extra: its cut-off, from 0 to 1 '
-                                                     '(reread: a whole number, 1 or more)')
+                                                     '(reread, silent_drop, engaged_span: a whole number, 1 or more)')
     parser.add_argument('--sample', type=float, default=1.0, help='fraction of users to keep, e.g. 0.1')
     parser.add_argument('--seed', type=int, default=2021)
     args = parser.parse_args()

@@ -188,7 +188,7 @@ class Terminal:
 
 # ---- what is known so far ----------------------------------------------------------------------
 class State:
-    def __init__(self, n_stages, configs, sample, top, repeats):
+    def __init__(self, n_stages, configs, sample, top, repeats, only_columns=None):
         self.started, self.stage_started = time.time(), time.time()
         self.n_stages, self.stage, self.title, self.progress = n_stages, 0, '', ''
         self.sample, self.n_candidates, self.repeats = sample, top, repeats
@@ -196,14 +196,21 @@ class State:
         self.lightgcn = None                             # the result file of stage 1
         self.tail = collections.deque(maxlen=40)         # the last lines the running stage printed
         self.run = {'epoch': 0, 'best': None, 'best_epoch': 0}   # the BIPN run going on
-        # one search per derived column, stages 2, 3, ...
-        self.columns = [c for c in SEARCH_COLUMNS if c in configs][:max(0, n_stages - 1)]
+        # one search per derived column: stages 2, 3, ... after LightGCN, or with only_columns
+        # (--columns) just those searches, stages 1, 2, ... without LightGCN
+        self.with_lightgcn = not only_columns
+        if only_columns:
+            self.columns = [c for c in only_columns if c in configs]
+        else:
+            self.columns = [c for c in SEARCH_COLUMNS if c in configs][:max(0, n_stages - 1)]
         self.searches = {}
-        for number, column in enumerate(self.columns, 2):
+        for number, column in enumerate(self.columns, 2 if self.with_lightgcn else 1):
             config = configs[column]
             self.searches[column] = {
                 'stage': number, 'percents': config['percents'], 'sign': config.get('sign', ''),
                 'flag': bool(config.get('flag')), 'unit': '' if config.get('count') else '%',
+                'no_plain': bool(config.get('no_plain')),
+                'name': config.get('derived', column),     # the behavior's name in the rows
                 'two_steps': sample < 1.0 and not config.get('all_users'),
                 # read from the search's results file: sample {(sample number, cut-off): row},
                 # sample_mean {cut-off: row}, all {cut-off: row}; the cut-off is None for plain BIPN
@@ -382,7 +389,8 @@ def read_search_table(search, column):
                 entry = {'values': [f4(row[name]) for name in ('validation_ndcg@20', 'validation_recall@20',
                                                                'test_ndcg@20', 'test_recall@20')],
                          'gain': row.get('validation_ndcg@20_minus_plain', ''),
-                         'sd': row.get('validation_ndcg@20_minus_plain_sd') or ''}
+                         'sd': row.get('validation_ndcg@20_minus_plain_sd') or '',
+                         'value_sd': row.get('validation_ndcg@20_sd') or ''}     # no_plain columns: spread of ndcg itself
                 if row['step'] == 'sample':
                     table['sample'][(int(row.get('sample') or 1), percent)] = entry
                 elif row['step'] in table:
@@ -402,8 +410,8 @@ def read_search_table(search, column):
 def cutoff_name(column, search, percent):
     """How a run of a column is called in the table: '+ recently_read 30%', '+ liked_author >40%', '+ favorite'."""
     if search['flag']:
-        return '+ %s' % column
-    return '+ %s %s%d%s' % (column, search['sign'], percent, search['unit'])
+        return '+ %s' % search['name']
+    return '+ %s %s%d%s' % (search['name'], search['sign'], percent, search['unit'])
 
 
 def print_search_rows(term, state, column, finished=False):
@@ -420,6 +428,10 @@ def print_search_rows(term, state, column, finished=False):
     def label(percent):
         return '        ' + ('likes only' if percent is None else cutoff_name(column, search, percent))
 
+    def versus(gain):
+        """The last column of a cut-off's row; empty for a column without plain BIPN (no_plain)."""
+        return gain + ' vs likes only' if gain else ''
+
     # step 1: one block per sample, rows added as the runs finish
     for (repeat, percent), row in search['sample'].items():
         if ('sample', repeat, percent) in search['printed']:
@@ -431,7 +443,7 @@ def print_search_rows(term, state, column, finished=False):
         else:
             header(('sample', repeat), ' %d %s, step 1, sample %d of %d: the same on other users'
                    % (stage, column, repeat, state.repeats))
-        last = 'baseline (same users)' if percent is None else row['gain'] + ' vs likes only'
+        last = 'baseline (same users)' if percent is None else versus(row['gain'])
         term.row(ROW % tuple([label(percent)] + row['values'] + [last]))
     # step 1 decided: the mean over the samples, which the candidates are chosen by
     if search['two_steps'] and search['candidates']:
@@ -440,19 +452,22 @@ def print_search_rows(term, state, column, finished=False):
                 if ('mean', percent) in search['printed']:
                     continue
                 search['printed'].add(('mean', percent))
-                header('mean', ' %d %s, step 1: MEAN of the %d samples (sd = how much the gain varied between them)'
-                       % (stage, column, state.repeats))
+                header('mean', ' %d %s, step 1: MEAN of the %d samples (sd = how much %s varied between them)'
+                       % (stage, column, state.repeats, 'validation NDCG@20' if search['no_plain'] else 'the gain'))
                 if percent is None:
                     last = 'baseline (mean)'
+                elif search['no_plain']:
+                    last = 'sd ' + row['value_sd'] if row['value_sd'] else ''
                 else:
                     last = row['gain'] + (' sd ' + row['sd'] if row['sd'] else '') + ' vs likes only'
-                    if percent in search['candidates']:
-                        last += '  <- candidate'
+                if percent is not None and percent in search['candidates']:
+                    last += '  <- candidate'
                 term.row(ROW % tuple([label(percent)] + row['values'] + [last]))
         if not search['told_candidates']:
             search['told_candidates'] = True
-            term.row('        -> the best %d by mean gain go on to all users: %s'
-                     % (len(search['candidates']), ', '.join('%d%s' % (p, search['unit']) for p in search['candidates'])))
+            term.row('        -> the best %d by mean %s go on to all users: %s'
+                     % (len(search['candidates']), 'validation NDCG@20' if search['no_plain'] else 'gain',
+                        ', '.join('%d%s' % (p, search['unit']) for p in search['candidates'])))
     # step 2 (or the only step): all users
     for percent, row in search['all'].items():
         if ('all', percent) in search['printed']:
@@ -466,10 +481,13 @@ def print_search_rows(term, state, column, finished=False):
             term.row(ROW % tuple([label(None)] + row['values'] + ['baseline (same users)']))
         elif search['flag']:
             name = ('%d BIPN ' % stage).ljust(8) + cutoff_name(column, search, percent)
-            term.row(ROW % tuple([name] + row['values'] + [row['gain'] + ' vs likes only']))
+            term.row(ROW % tuple([name] + row['values'] + [versus(row['gain'])]))
         else:
-            term.row(ROW % tuple([label(percent)] + row['values'] + [row['gain'] + ' vs likes only']))
-    if finished and not search['flag'] and search['best'] is not None and search['best'] in search['all']:
+            term.row(ROW % tuple([label(percent)] + row['values'] + [versus(row['gain'])]))
+    if finished and search['no_plain'] and search['best'] is not None and search['best'] in search['all']:
+        term.row('        -> best: %s (highest validation NDCG@20 on all users; no plain BIPN run to compare with)'
+                 % cutoff_name(column, search, search['best']))
+    elif finished and not search['flag'] and search['best'] is not None and search['best'] in search['all']:
         gain = search['all'][search['best']]['gain']
         verdict = '' if gain.startswith('+') and float(gain) > 0 else ', which does not beat likes only'
         term.row('        -> best: %s (%s vs likes only%s)' % (cutoff_name(column, search, search['best']), gain, verdict))
@@ -481,6 +499,7 @@ def search_stage(column):
         search = state.searches[column]
         current = {'name': 'likes only'}
         state.progress = 'starting'
+        describe_data(term, state)     # the head of the table, when no LightGCN stage has printed it
 
         def on_line(line):
             match = re.match(r'=== (sample \d+/\d+|all users), run (\d+) of (\d+): (.*) ===', line)
@@ -503,7 +522,13 @@ def search_stage(column):
                    '--lr', settings['LR'], '--log_reg', settings['BETA'], '--reg_weight', settings['GAMMA'],
                    '--batch_size', settings['BATCH_SIZE'], '--save_minutes', settings['SAVE_MINUTES'],
                    '--sample', str(state.sample), '--repeats', str(state.repeats),
-                   '--top', str(state.n_candidates)] + files_argument()
+                   '--top', str(state.n_candidates)]
+        given = [(part, getattr(args, part)) for part in ('train', 'validation', 'test') if getattr(args, part)]
+        if len(given) == 3:      # the CSVs given to this screen; otherwise the ones chosen for LightGCN or converted last
+            for part, path in given:
+                command += ['--' + part, path]
+        else:
+            command += files_argument()
         code = run(command, BIPN, term, state, on_line)
         read_search_table(search, column)
         print_search_rows(term, state, column, finished=code == 0)
@@ -513,9 +538,9 @@ def search_stage(column):
 
 def stages_of(state):
     """(title, function) for every stage that is run."""
-    stages = [('LightGCN grid search', stage_lightgcn)]
-    stages +=[('BIPN + %s' % column, search_stage(column)) for column in state.columns]
-    return stages[:state.n_stages]
+    stages = [('LightGCN grid search', stage_lightgcn)] if state.with_lightgcn else []
+    stages += [('BIPN + %s' % column, search_stage(column)) for column in state.columns]
+    return stages if not state.with_lightgcn else stages[:state.n_stages]
 
 
 def main():
@@ -532,7 +557,15 @@ def main():
     parser.add_argument('--sample', type=float, help='for a quick test: share of users of a sample step instead of SEARCH_SAMPLE')
     parser.add_argument('--repeats', type=int, help='for a quick test: number of samples of a sample step instead of SEARCH_REPEATS')
     parser.add_argument('--status', action='store_true', help='for testing: draw the status line although the output is not a window')
+    parser.add_argument('--columns', nargs='+', metavar='COLUMN',
+                        help='run only the cut-off searches of these columns (COLUMNS of BIPN/codes/column_search.py), '
+                             'without the LightGCN stage; used by BIPN/scripts/search_silent_drop.bat and search_engaged_span.bat')
     args = parser.parse_args()
+    configs = column_configs()
+    if args.columns:
+        unknown = [c for c in args.columns if c not in configs]
+        if unknown:
+            parser.error('unknown column(s): %s; known: %s' % (', '.join(unknown), ', '.join(sorted(configs))))
     # Child stages run in their own folders; resolve CSVs from the caller's folder first.
     for part in ('train', 'validation', 'test'):
         path = getattr(args, part)
@@ -555,14 +588,15 @@ def main():
     settings = bat_settings()
     sample = args.sample if args.sample else float(settings['SEARCH_SAMPLE'])
     repeats = args.repeats if args.repeats else int(settings['SEARCH_REPEATS'])
-    state = State(args.stages, column_configs(), sample, int(settings['SEARCH_TOP']), repeats)
+    state = State(args.stages, configs, sample, int(settings['SEARCH_TOP']), repeats, only_columns=args.columns)
     stages = stages_of(state)
     state.n_stages = len(stages)
     os.makedirs(LOGS, exist_ok=True)
     log_path = os.path.join(LOGS, time.strftime('start_%Y-%m-%d_%H-%M-%S.log'))
     term = Terminal(log_path, force_status=args.status)
     try:
-        term.row(' AniList baselines - %d stages - started %s' % (len(stages), time.strftime('%Y-%m-%d %H:%M')))
+        what = 'AniList baselines' if state.with_lightgcn else 'BIPN + ' + ', '.join(state.columns)
+        term.row(' %s - %d stage(s) - started %s' % (what, len(stages), time.strftime('%Y-%m-%d %H:%M')))
         term.row(' This window shows the results and, on the last line, what is running.')
         term.row(' Everything the models print, and the details of an error, are in the log file:')
         term.row('   ' + log_path)
@@ -578,16 +612,18 @@ def main():
                 for text in list(state.tail)[-6:]:
                     term.row('   | ' + text)
                 term.row(' The full messages are in the log file: ' + log_path)
-                term.row(' Fix it and start START.bat again: everything that has finished is skipped.')
+                term.row(' Fix it and start this again: everything that has finished is skipped.')
                 term.wait_for_key()
                 return 3
         term.status('')
         term.row()
         term.row(' All %d stages finished in %s. The results are kept in:' % (len(stages), clock(time.time() - state.started)))
-        term.row('   LightGCN\\results\\best_result.json, best_model.pth, grid_results.csv')
+        if state.with_lightgcn:
+            term.row('   LightGCN\\results\\best_result.json, best_model.pth, grid_results.csv')
         if state.columns:
             term.row('   BIPN\\<column>_search_results.csv and BIPN\\<column>_search_best.json for: ' + ', '.join(state.columns))
-            term.row('   BIPN\\check_point\\anilist_likes_result.json (plain BIPN, likes only, all users)')
+            if not all(state.searches[c]['no_plain'] for c in state.columns):
+                term.row('   BIPN\\check_point\\anilist_likes_result.json (plain BIPN, likes only, all users)')
         term.wait_for_key()
         return 0
     finally:

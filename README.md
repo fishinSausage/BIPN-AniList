@@ -76,10 +76,12 @@ To add a column:
    `search_recently_read.bat` and change `SEARCH_COLUMN` in the copy).
 4. `scripts/dashboard.py`: add the column to `SEARCH_COLUMNS` so that START.bat runs it.
 
-Three more columns have only their own start file in `BIPN/scripts` (START.bat does not run them):
+More columns have only their own start file in `BIPN/scripts` (START.bat does not run them):
 
 | column | a title gets the behavior when | cut-offs | start file |
 |---|---|---|---|
 | `deep_read` | status is CURRENT, PAUSED or DROPPED, it has at least 20 chapters, and `progress / chapters` is at least N percent | 10 ... 90 percent, sample first | `search_deep_read.bat` |
 | `high_progress` | `progress` is above 0 and its percentile rank among the user's own titles with `progress` above 0 is at least N percent | 10 ... 90 percent, sample first | `search_high_progress.bat` |
 | `reread` | `repeat` is at least N and status is not PLANNING | 1, 2, 3, 4 (times, not percent), all users | `search_reread.bat` |
+| `silent_drop` | status is CURRENT and the user has not touched the entry for at least N days, counted back from the user's latest `updated_at` over all of the user's train rows | 180 days only (the kept cut-off of a search of 8 cut-offs, see `docs/silent_drop_and_engaged_span.md`), all users, no plain BIPN run | `search_silent_drop.bat` |
+| `engaged_span` | status is not PLANNING and at least N days lie between the day the entry was added (`created_at`) and its last edit (`updated_at`) | 17 days only (the kept cut-off of a search of 8 cut-offs, see `docs/silent_drop_and_engaged_span.md`), all users, no plain BIPN run | `search_engaged_span.bat` |
