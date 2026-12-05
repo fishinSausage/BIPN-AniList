@@ -1,0 +1,6 @@
+step,rank,behaviors,cutoff_percent,best_epoch,validation_ndcg@20,validation_recall@20,test_ndcg@20,test_recall@20,validation_ndcg@20_minus_plain,candidate,best
+all,,like  (plain BIPN),,17,0.1766,0.2960,0.1776,0.2987,,,
+all,4,+ reread 1,1,10,0.1655,0.2845,0.1670,0.2844,-0.0111,,
+all,2,+ reread 2,2,13,0.1719,0.2860,0.1748,0.2908,-0.0047,,
+all,3,+ reread 3,3,13,0.1703,0.2954,0.1731,0.2986,-0.0063,,
+all,1,+ reread 4,4,13,0.1742,0.2954,0.1761,0.2971,-0.0024,,yes
