@@ -10,6 +10,7 @@
     python data_process.py --behaviors like --extra liked_author --cutoff 0.5 --out ../AniList_liked_author_50
     python data_process.py --behaviors like --extra liked_genre --cutoff 0.3 --out ../AniList_liked_genre_30
     python data_process.py --behaviors like --extra reread --cutoff 2 --out ../AniList_reread_2
+    python data_process.py --extra high_progress engaged_span silent_drop --cutoff 0.1 17 180 --out ../AniList_all_top3
 
 The CSVs are only read, never changed.
 
@@ -24,6 +25,9 @@ learns from exactly the same likes as the LightGCN baseline.
 
 Derived behaviors (--extra NAME --cutoff F): one more behavior, placed before "like", that is
 not a column of the CSVs but is worked out from the train csv with one number, the cut-off.
+Several can be added at once: --extra A B C --cutoff a b c, the cut-offs in the order of the
+names (a name without a cut-off, like favorite, takes none). They are placed before "like" in
+that order.
 They are listed in DERIVED below; to add one, write its function there. So far:
     recently_read   for every user, the latest share (the cut-off) of the user's train rows
                     by updated_at. updated_at is the time the list entry was last edited,
@@ -467,15 +471,16 @@ def file_key(path):
     return [os.path.normcase(os.path.abspath(path)), info.st_size, info.st_mtime_ns]
 
 
-def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
+def convert(paths, out_dir, sample, seed, behaviors, extras=(), cutoffs=()):
+    """extras: the derived behaviors to add, in order; cutoffs: one for each (None when it has no cut-off)."""
     t0 = time.time()
-    if extra:
-        behaviors = behaviors[:-1] + [extra, behaviors[-1]]   # the target stays the last one
-    else:
-        cutoff = None
-    key_parts = [[file_key(paths[part]) for part in PARTS], sample, seed, behaviors, cutoff,
+    extras, cutoffs = list(extras), list(cutoffs)
+    behaviors = behaviors[:-1] + extras + behaviors[-1:]   # the target stays the last one
+    # one derived behavior: its cut-off as a number, so that a folder converted before keeps its key
+    key_parts = [[file_key(paths[part]) for part in PARTS], sample, seed, behaviors,
+                 cutoffs[0] if len(extras) == 1 else cutoffs or None,
                  TRAIN_LIKE_COL, EVAL_LIKE_COL, DISLIKE_MAX]
-    if extra == 'engaged_span':          # only here, so that every other conversion keeps its key
+    if 'engaged_span' in extras:         # only here, so that every other conversion keeps its key
         key_parts += ['created_at to updated_at', 'not planning']
     data_key = hashlib.sha1(json.dumps(key_parts).encode('utf-8')).hexdigest()[:12]
     key_file = os.path.join(out_dir, 'data_key.txt')
@@ -488,7 +493,7 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
     users, titles, notes, info = read_train(paths['train'])
     for name, column in (('liked_author', 'authors_json'), ('liked_genre', 'genres_json'), ('favorite', 'favorite'),
                          ('engaged_span', 'created_at')):
-        if extra == name and not notes[column.replace('_json', '') + '_column']:
+        if name in extras and not notes[column.replace('_json', '') + '_column']:
             sys.exit('ERROR: %s needs the %s column, which %s does not have.' % (name, column, paths['train']))
     report = []
 
@@ -530,14 +535,14 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
     for u in user_ids:
         nu = new_user[u]
         seen[nu] = [new_title[t] for t in sorted(users[u])]
-        if extra:
+        for extra, cutoff in zip(extras, cutoffs):
             chosen = DERIVED[extra](users[u], cutoff, info)
             if chosen:
                 lists[extra][nu] = sorted(new_title[t] for t in chosen)
         for t in sorted(users[u]):
             status, rating = users[u][t][:2]
             for b in (status, rating):
-                if b in lists and b != extra:      # the extra behavior was filled in above, by its own rule
+                if b in lists and b not in extras:  # the extra behaviors were filled in above, by their own rules
                     lists[b].setdefault(nu, []).append(new_title[t])
 
     # ---- write ---------------------------------------------------------------------
@@ -607,7 +612,8 @@ def convert(paths, out_dir, sample, seed, behaviors, extra=None, cutoff=None):
         note = ''
         if b == TARGET:
             note = '   <- target (%s = 1)' % TRAIN_LIKE_COL
-        elif b == extra:
+        elif b in extras:
+            cutoff = cutoffs[extras.index(b)]
             note = '   <- derived from the train csv' + ('' if cutoff is None else ', cut-off %g' % cutoff)
         say('%-14s %12d%s' % (b, sum(len(v) for v in lists[b].values()), note))
     say('%-14s %12d' % ('TOTAL', sum(len(v) for b in behaviors for v in lists[b].values())))
@@ -637,22 +643,29 @@ if __name__ == '__main__':
     parser.add_argument('--out', default=HERE, help='folder for the converted files')
     parser.add_argument('--behaviors', choices=sorted(BEHAVIOR_SETS), default='all',
                         help='all = 6 status + 3 rating behaviors; like = likes only (the plain BIPN baseline)')
-    parser.add_argument('--extra', choices=sorted(DERIVED),
-                        help='one more behavior, derived from the train csv with --cutoff')
-    parser.add_argument('--cutoff', type=float, help='with --extra: its cut-off, from 0 to 1 '
-                                                     '(reread, silent_drop, engaged_span: a whole number, 1 or more)')
+    parser.add_argument('--extra', nargs='+', default=[], choices=sorted(DERIVED),
+                        help='one or more behaviors, derived from the train csv with --cutoff')
+    parser.add_argument('--cutoff', nargs='+', default=[], type=float,
+                        help='with --extra: the cut-offs, in the order of the --extra names that take one, each from '
+                             '0 to 1 (reread, silent_drop, engaged_span: a whole number, 1 or more)')
     parser.add_argument('--sample', type=float, default=1.0, help='fraction of users to keep, e.g. 0.1')
     parser.add_argument('--seed', type=int, default=2021)
     args = parser.parse_args()
     if not 0 < args.sample <= 1:
         sys.exit('ERROR: --sample must be between 0 and 1')
-    if args.extra in NO_CUTOFF:
-        args.cutoff = None
-    elif args.extra in COUNT_CUTOFF:
-        if args.cutoff is None or args.cutoff < 1 or args.cutoff != int(args.cutoff):
-            sys.exit('ERROR: --extra %s needs --cutoff, a whole number of 1 or more' % args.extra)
-    elif args.extra and (args.cutoff is None or not 0 <= args.cutoff <= 1):
-        sys.exit('ERROR: --extra needs --cutoff, from 0 to 1')
+    if len(set(args.extra)) < len(args.extra):
+        sys.exit('ERROR: --extra names the same behavior twice')
+    given, cutoffs = list(args.cutoff), []
+    for extra in args.extra:
+        cutoff = given.pop(0) if given and extra not in NO_CUTOFF else None
+        if extra in COUNT_CUTOFF:
+            if cutoff is None or cutoff < 1 or cutoff != int(cutoff):
+                sys.exit('ERROR: --extra %s needs --cutoff, a whole number of 1 or more' % extra)
+        elif extra not in NO_CUTOFF and (cutoff is None or not 0 <= cutoff <= 1):
+            sys.exit('ERROR: --extra %s needs --cutoff, from 0 to 1' % extra)
+        cutoffs.append(cutoff)
+    if given and len(args.extra) > 1:
+        sys.exit('ERROR: --cutoff has more numbers than --extra has behaviors that take one')
     files = pick_files({name: getattr(args, name) for name in PARTS}, reuse=args.sample < 1.0, files_json=args.files_json)
     convert(files, os.path.abspath(args.out), args.sample, args.seed, list(BEHAVIOR_SETS[args.behaviors]),
-            args.extra, args.cutoff)
+            args.extra, cutoffs)
