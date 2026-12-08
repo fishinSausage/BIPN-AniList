@@ -1,0 +1,150 @@
+2026-12-05 10:35:32.367 +00:00 | INFO     | __main__:<module>:153 - Namespace(embedding_size=64, reg_weight=0.001, log_reg=0.3, layers=2, graph='paper', reg='lightgcn', mix='bipn', gen_loss='none', point='sum', pair_sampling='bipn', node_dropout=0.75, message_dropout=0.25, omega=1, data_name='anilist_all_hp', data_dir='./data/AniList_all_hp', behaviors=['planning', 'current', 'paused', 'completed', 'repeating', 'dropped', 'dislike', 'neutral', 'high_progress', 'like'], loss_type='bpr', neg_count=4, if_load_model=False, gpu_no=1, topk=[20], metrics=['recall', 'ndcg'], lr=0.001, decay=0.0, batch_size=1024, test_batch_size=1024, min_epoch=5, epochs=500, patience=10, num_workers=4, model_path='./check_point', check_point='', model_name='all9hp_full_b0.3_l2_0.001', device='cuda:0', resume=True, save_minutes=30.0, data_path='./data/AniList_all_hp', select_metric='ndcg@20', data_key='ea8ffa95278b', TIME='2026-12-05 10_33_26')
+2026-12-05 10:35:32.367 +00:00 | INFO     | __main__:<module>:154 - BIPN(
+  (message_dropout): Dropout(p=0.25, inplace=False)
+  (user_embedding): Embedding(34776, 64, padding_idx=0)
+  (item_embedding): Embedding(90111, 64, padding_idx=0)
+  (global_Graph): LightGCN()
+  (behavior_Graph): LightGCN()
+  (RZ): Linear(in_features=138, out_features=128, bias=False)
+  (U): Linear(in_features=138, out_features=64, bias=False)
+  (bpr_loss): BPRLoss()
+  (emb_loss): EmbLoss()
+  (cross_loss): BCELoss()
+)
+2026-12-05 12:13:19.165 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 1 5866.79s Train loss is [0.0978] 
+2026-12-05 12:13:28.285 +00:00 | ERROR    | trainer:_train_one_epoch:229 - An error has been caught in function '_train_one_epoch', process 'MainProcess' (3066), thread 'MainThread' (139967723042624):
+Traceback (most recent call last):
+
+  File "/workspace/bipn_all9_hp/codes/main.py", line 156, in <module>
+    trainer.train_model()
+    │       └ <function Trainer.train_model at 0x7f4abf508040>
+    └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+
+  File "/workspace/bipn_all9_hp/codes/trainer.py", line 155, in train_model
+    test_metric_dict, validate_metric_dict = self._train_one_epoch(train_dataset_loader, epoch,
+                                             │    │                │                     └ 0
+                                             │    │                └ <torch.utils.data.dataloader.DataLoader object at 0x7f4a825cf5c0>
+                                             │    └ <function Trainer._train_one_epoch at 0x7f4abf5080e0>
+                                             └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+
+> File "/workspace/bipn_all9_hp/codes/trainer.py", line 229, in _train_one_epoch
+    validate_metric_dict = self.evaluate(epoch, self.test_batch_size, self.dataset.validate_dataset(),
+                           │    │        │      │    │                │    │       └ <function DataSet.validate_dataset at 0x7f4b64cc9c60>
+                           │    │        │      │    │                │    └ <data_set.DataSet object at 0x7f4ac0181880>
+                           │    │        │      │    │                └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+                           │    │        │      │    └ 1024
+                           │    │        │      └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+                           │    │        └ 0
+                           │    └ <function Trainer.evaluate at 0x7f4abf508680>
+                           └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+
+  File "/venv/main/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {}
+           │     └ (<trainer.Trainer object at 0x7f4abfd3e5a0>, 0, 1024, <data_set.TestDate object at 0x7f49ff9269f0>, {'1': [1, 398], '2': [153...
+           └ <function Trainer.evaluate at 0x7f4abf508180>
+
+  File "/workspace/bipn_all9_hp/codes/trainer.py", line 280, in evaluate
+    metric_dict = self.calculate_result(topk_list, gt_length)
+                  │    │                │          └ array([ 2, 21,  1, ...,  2, 24,  5], shape=(22946,))
+                  │    │                └ array([[False, False, False, ..., False, False, False],
+                  │    │                         [False, False, False, ..., False, False, False],
+                  │    │                         [False...
+                  │    └ <function Trainer.calculate_result at 0x7f4abf508720>
+                  └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+
+  File "/workspace/bipn_all9_hp/codes/trainer.py", line 287, in calculate_result
+    result = metric_fuc(topk_list, gt_len)
+             │          │          └ array([ 2, 21,  1, ...,  2, 24,  5], shape=(22946,))
+             │          └ array([[False, False, False, ..., False, False, False],
+             │                   [False, False, False, ..., False, False, False],
+             │                   [False...
+             └ <function ndcg_ at 0x7f4abf4e31a0>
+
+  File "/workspace/bipn_all9_hp/codes/metrics.py", line 127, in ndcg_
+    iranks = np.zeros_like(pos_index, dtype=np.float)
+             │  │          │                └ <module 'numpy' from '/venv/main/lib/python3.12/site-packages/numpy/__init__.py'>
+             │  │          └ array([[False, False, False, ..., False, False, False],
+             │  │                   [False, False, False, ..., False, False, False],
+             │  │                   [False...
+             │  └ <function zeros_like at 0x7f4c246686b0>
+             └ <module 'numpy' from '/venv/main/lib/python3.12/site-packages/numpy/__init__.py'>
+
+  File "/venv/main/lib/python3.12/site-packages/numpy/__init__.py", line 760, in __getattr__
+    raise AttributeError(__former_attrs__[attr], name=None)
+                         │                └ 'float'
+                         └ {'object': "module 'numpy' has no attribute 'object'.\n`np.object` was a deprecated alias for the builtin `object`. To avoid ...
+
+AttributeError: module 'numpy' has no attribute 'float'.
+`np.float` was a deprecated alias for the builtin `float`. To avoid this error in existing code, use `float` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.float64` here.
+The aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:
+    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations
+2026-12-05 12:13:28.318 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 1 cost time 9.15s, result: None 
+2026-12-05 12:13:36.224 +00:00 | ERROR    | trainer:_train_one_epoch:237 - An error has been caught in function '_train_one_epoch', process 'MainProcess' (3066), thread 'MainThread' (139967723042624):
+Traceback (most recent call last):
+
+  File "/workspace/bipn_all9_hp/codes/main.py", line 156, in <module>
+    trainer.train_model()
+    │       └ <function Trainer.train_model at 0x7f4abf508040>
+    └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+
+  File "/workspace/bipn_all9_hp/codes/trainer.py", line 155, in train_model
+    test_metric_dict, validate_metric_dict = self._train_one_epoch(train_dataset_loader, epoch,
+                                             │    │                │                     └ 0
+                                             │    │                └ <torch.utils.data.dataloader.DataLoader object at 0x7f4a825cf5c0>
+                                             │    └ <function Trainer._train_one_epoch at 0x7f4abf5080e0>
+                                             └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+
+> File "/workspace/bipn_all9_hp/codes/trainer.py", line 237, in _train_one_epoch
+    test_metric_dict = self.evaluate(epoch, self.test_batch_size, self.dataset.test_dataset(),
+                       │    │        │      │    │                │    │       └ <function DataSet.test_dataset at 0x7f4b64cc9d00>
+                       │    │        │      │    │                │    └ <data_set.DataSet object at 0x7f4ac0181880>
+                       │    │        │      │    │                └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+                       │    │        │      │    └ 1024
+                       │    │        │      └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+                       │    │        └ 0
+                       │    └ <function Trainer.evaluate at 0x7f4abf508680>
+                       └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+
+  File "/venv/main/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           │     │       └ {}
+           │     └ (<trainer.Trainer object at 0x7f4abfd3e5a0>, 0, 1024, <data_set.TestDate object at 0x7f4adea54a70>, {'1': [11], '2': [19014, ...
+           └ <function Trainer.evaluate at 0x7f4abf508180>
+
+  File "/workspace/bipn_all9_hp/codes/trainer.py", line 280, in evaluate
+    metric_dict = self.calculate_result(topk_list, gt_length)
+                  │    │                │          └ array([ 1, 20,  2, ...,  1,  2,  2], shape=(22978,))
+                  │    │                └ array([[False, False, False, ..., False, False, False],
+                  │    │                         [False, False, False, ..., False, False, False],
+                  │    │                         [False...
+                  │    └ <function Trainer.calculate_result at 0x7f4abf508720>
+                  └ <trainer.Trainer object at 0x7f4abfd3e5a0>
+
+  File "/workspace/bipn_all9_hp/codes/trainer.py", line 287, in calculate_result
+    result = metric_fuc(topk_list, gt_len)
+             │          │          └ array([ 1, 20,  2, ...,  1,  2,  2], shape=(22978,))
+             │          └ array([[False, False, False, ..., False, False, False],
+             │                   [False, False, False, ..., False, False, False],
+             │                   [False...
+             └ <function ndcg_ at 0x7f4abf4e31a0>
+
+  File "/workspace/bipn_all9_hp/codes/metrics.py", line 127, in ndcg_
+    iranks = np.zeros_like(pos_index, dtype=np.float)
+             │  │          │                └ <module 'numpy' from '/venv/main/lib/python3.12/site-packages/numpy/__init__.py'>
+             │  │          └ array([[False, False, False, ..., False, False, False],
+             │  │                   [False, False, False, ..., False, False, False],
+             │  │                   [False...
+             │  └ <function zeros_like at 0x7f4c246686b0>
+             └ <module 'numpy' from '/venv/main/lib/python3.12/site-packages/numpy/__init__.py'>
+
+  File "/venv/main/lib/python3.12/site-packages/numpy/__init__.py", line 760, in __getattr__
+    raise AttributeError(__former_attrs__[attr], name=None)
+                         │                └ 'float'
+                         └ {'object': "module 'numpy' has no attribute 'object'.\n`np.object` was a deprecated alias for the builtin `object`. To avoid ...
+
+AttributeError: module 'numpy' has no attribute 'float'.
+`np.float` was a deprecated alias for the builtin `float`. To avoid this error in existing code, use `float` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.float64` here.
+The aliases was originally deprecated in NumPy 1.20; for more details and guidance see the original release note at:
+    https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations
+2026-12-05 12:13:36.250 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 1 cost time 7.93s, result: None 

@@ -1,0 +1,83 @@
+2026-12-05 12:59:46.614 +00:00 | INFO     | __main__:<module>:153 - Namespace(embedding_size=64, reg_weight=0.001, log_reg=0.3, layers=2, graph='paper', reg='lightgcn', mix='bipn', gen_loss='none', point='sum', pair_sampling='bipn', node_dropout=0.75, message_dropout=0.25, omega=1, data_name='anilist_all_hp', data_dir='./data/AniList_all_hp', behaviors=['planning', 'current', 'paused', 'completed', 'repeating', 'dropped', 'dislike', 'neutral', 'high_progress', 'like'], loss_type='bpr', neg_count=4, if_load_model=False, gpu_no=1, topk=[20], metrics=['recall', 'ndcg'], lr=0.001, decay=0.0, batch_size=1024, test_batch_size=1024, min_epoch=5, epochs=500, patience=10, num_workers=4, model_path='./check_point', check_point='', model_name='all9hp_full_b0.3_l2_0.001', device='cuda:0', resume=True, save_minutes=30.0, data_path='./data/AniList_all_hp', select_metric='ndcg@20', data_key='ea8ffa95278b', TIME='2026-12-05 12_58_03')
+2026-12-05 12:59:46.614 +00:00 | INFO     | __main__:<module>:154 - BIPN(
+  (message_dropout): Dropout(p=0.25, inplace=False)
+  (user_embedding): Embedding(34776, 64, padding_idx=0)
+  (item_embedding): Embedding(90111, 64, padding_idx=0)
+  (global_Graph): LightGCN()
+  (behavior_Graph): LightGCN()
+  (RZ): Linear(in_features=138, out_features=128, bias=False)
+  (U): Linear(in_features=138, out_features=64, bias=False)
+  (bpr_loss): BPRLoss()
+  (emb_loss): EmbLoss()
+  (cross_loss): BCELoss()
+)
+2026-12-05 12:59:46.660 +00:00 | INFO     | trainer:train_model:148 - continuing from saved progress: epoch 2, 3370 of 11004 batches done
+2026-12-05 14:07:37.975 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 2 4071.31s Train loss is [0.0569] 
+2026-12-05 14:07:47.180 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 2 cost time 9.20s, result: {'recall@20': np.float64(0.3337), 'ndcg@20': np.float64(0.1988)} 
+2026-12-05 14:07:55.517 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 2 cost time 8.34s, result: {'recall@20': np.float64(0.3356), 'ndcg@20': np.float64(0.2005)} 
+2026-12-05 15:45:43.290 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 3 5861.62s Train loss is [0.0519] 
+2026-12-05 15:45:52.354 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 3 cost time 9.06s, result: {'recall@20': np.float64(0.3549), 'ndcg@20': np.float64(0.2147)} 
+2026-12-05 15:46:00.844 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 3 cost time 8.49s, result: {'recall@20': np.float64(0.3582), 'ndcg@20': np.float64(0.2166)} 
+2026-12-05 17:23:53.759 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 4 5863.01s Train loss is [0.0487] 
+2026-12-05 17:24:02.739 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 4 cost time 8.98s, result: {'recall@20': np.float64(0.3601), 'ndcg@20': np.float64(0.2181)} 
+2026-12-05 17:24:11.328 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 4 cost time 8.59s, result: {'recall@20': np.float64(0.3632), 'ndcg@20': np.float64(0.2202)} 
+2026-12-05 19:02:16.577 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 5 5879.68s Train loss is [0.0468] 
+2026-12-05 19:02:25.396 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 5 cost time 8.82s, result: {'recall@20': np.float64(0.3583), 'ndcg@20': np.float64(0.2161)} 
+2026-12-05 19:02:33.616 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 5 cost time 8.22s, result: {'recall@20': np.float64(0.3581), 'ndcg@20': np.float64(0.2173)} 
+2026-12-05 20:40:06.077 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 6 5852.28s Train loss is [0.0456] 
+2026-12-05 20:40:15.318 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 6 cost time 9.23s, result: {'recall@20': np.float64(0.3627), 'ndcg@20': np.float64(0.2171)} 
+2026-12-05 20:40:23.661 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 6 cost time 8.34s, result: {'recall@20': np.float64(0.3644), 'ndcg@20': np.float64(0.2209)} 
+2026-12-05 22:17:49.371 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 7 5845.54s Train loss is [0.0446] 
+2026-12-05 22:17:58.204 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 7 cost time 8.83s, result: {'recall@20': np.float64(0.3645), 'ndcg@20': np.float64(0.2202)} 
+2026-12-05 22:18:06.458 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 7 cost time 8.25s, result: {'recall@20': np.float64(0.3653), 'ndcg@20': np.float64(0.2221)} 
+2026-12-05 23:55:44.645 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 8 5852.71s Train loss is [0.0439] 
+2026-12-05 23:55:53.520 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 8 cost time 8.88s, result: {'recall@20': np.float64(0.3608), 'ndcg@20': np.float64(0.2183)} 
+2026-12-05 23:56:01.691 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 8 cost time 8.17s, result: {'recall@20': np.float64(0.3642), 'ndcg@20': np.float64(0.2212)} 
+2026-12-06 01:33:37.264 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 9 5855.40s Train loss is [0.0434] 
+2026-12-06 01:33:46.069 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 9 cost time 8.80s, result: {'recall@20': np.float64(0.3623), 'ndcg@20': np.float64(0.2206)} 
+2026-12-06 01:33:54.250 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 9 cost time 8.18s, result: {'recall@20': np.float64(0.3657), 'ndcg@20': np.float64(0.2229)} 
+2026-12-06 03:11:03.025 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 10 5823.53s Train loss is [0.0428] 
+2026-12-06 03:11:11.894 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 10 cost time 8.87s, result: {'recall@20': np.float64(0.3639), 'ndcg@20': np.float64(0.2209)} 
+2026-12-06 03:11:20.162 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 10 cost time 8.27s, result: {'recall@20': np.float64(0.3666), 'ndcg@20': np.float64(0.2242)} 
+2026-12-06 04:49:11.793 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 11 5866.02s Train loss is [0.0425] 
+2026-12-06 04:49:20.792 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 11 cost time 9.00s, result: {'recall@20': np.float64(0.362), 'ndcg@20': np.float64(0.2185)} 
+2026-12-06 04:49:29.054 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 11 cost time 8.26s, result: {'recall@20': np.float64(0.3652), 'ndcg@20': np.float64(0.2223)} 
+2026-12-06 06:27:06.244 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 12 5857.02s Train loss is [0.0421] 
+2026-12-06 06:27:14.948 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 12 cost time 8.70s, result: {'recall@20': np.float64(0.3594), 'ndcg@20': np.float64(0.2176)} 
+2026-12-06 06:27:23.132 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 12 cost time 8.18s, result: {'recall@20': np.float64(0.3614), 'ndcg@20': np.float64(0.22)} 
+2026-12-06 08:04:55.151 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 13 5851.85s Train loss is [0.0418] 
+2026-12-06 08:05:04.266 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 13 cost time 9.11s, result: {'recall@20': np.float64(0.3637), 'ndcg@20': np.float64(0.221)} 
+2026-12-06 08:05:12.913 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 13 cost time 8.65s, result: {'recall@20': np.float64(0.3654), 'ndcg@20': np.float64(0.2239)} 
+2026-12-06 09:42:57.321 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 14 5859.04s Train loss is [0.0415] 
+2026-12-06 09:43:06.202 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 14 cost time 8.88s, result: {'recall@20': np.float64(0.3633), 'ndcg@20': np.float64(0.2194)} 
+2026-12-06 09:43:14.532 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 14 cost time 8.33s, result: {'recall@20': np.float64(0.3635), 'ndcg@20': np.float64(0.2215)} 
+2026-12-06 11:20:38.054 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 15 5843.35s Train loss is [0.0413] 
+2026-12-06 11:20:46.872 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 15 cost time 8.82s, result: {'recall@20': np.float64(0.3593), 'ndcg@20': np.float64(0.2175)} 
+2026-12-06 11:20:55.041 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 15 cost time 8.17s, result: {'recall@20': np.float64(0.3626), 'ndcg@20': np.float64(0.22)} 
+2026-12-06 12:58:23.126 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 16 5847.93s Train loss is [0.0410] 
+2026-12-06 12:58:32.118 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 16 cost time 8.99s, result: {'recall@20': np.float64(0.3596), 'ndcg@20': np.float64(0.2168)} 
+2026-12-06 12:58:40.256 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 16 cost time 8.14s, result: {'recall@20': np.float64(0.3615), 'ndcg@20': np.float64(0.2199)} 
+2026-12-06 14:36:04.165 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 17 5843.75s Train loss is [0.0408] 
+2026-12-06 14:36:13.111 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 17 cost time 8.95s, result: {'recall@20': np.float64(0.3619), 'ndcg@20': np.float64(0.218)} 
+2026-12-06 14:36:21.294 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 17 cost time 8.18s, result: {'recall@20': np.float64(0.3628), 'ndcg@20': np.float64(0.2214)} 
+2026-12-06 16:13:50.063 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 18 5848.60s Train loss is [0.0406] 
+2026-12-06 16:13:58.974 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 18 cost time 8.91s, result: {'recall@20': np.float64(0.3621), 'ndcg@20': np.float64(0.2189)} 
+2026-12-06 16:14:07.215 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 18 cost time 8.24s, result: {'recall@20': np.float64(0.363), 'ndcg@20': np.float64(0.2191)} 
+2026-12-06 17:51:33.960 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 19 5846.58s Train loss is [0.0404] 
+2026-12-06 17:51:42.904 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 19 cost time 8.94s, result: {'recall@20': np.float64(0.3603), 'ndcg@20': np.float64(0.2188)} 
+2026-12-06 17:51:51.262 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 19 cost time 8.36s, result: {'recall@20': np.float64(0.3631), 'ndcg@20': np.float64(0.2217)} 
+2026-12-06 19:29:17.194 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 20 5845.78s Train loss is [0.0403] 
+2026-12-06 19:29:26.107 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 20 cost time 8.91s, result: {'recall@20': np.float64(0.3555), 'ndcg@20': np.float64(0.2136)} 
+2026-12-06 19:29:34.312 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 20 cost time 8.20s, result: {'recall@20': np.float64(0.357), 'ndcg@20': np.float64(0.2169)} 
+2026-12-06 21:07:01.329 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 21 5846.84s Train loss is [0.0401] 
+2026-12-06 21:07:10.344 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 21 cost time 9.01s, result: {'recall@20': np.float64(0.3615), 'ndcg@20': np.float64(0.2183)} 
+2026-12-06 21:07:18.572 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 21 cost time 8.23s, result: {'recall@20': np.float64(0.3634), 'ndcg@20': np.float64(0.2207)} 
+2026-12-06 22:44:51.002 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 22 5852.26s Train loss is [0.0399] 
+2026-12-06 22:44:59.891 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 22 cost time 8.89s, result: {'recall@20': np.float64(0.362), 'ndcg@20': np.float64(0.2181)} 
+2026-12-06 22:45:08.186 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 22 cost time 8.29s, result: {'recall@20': np.float64(0.3653), 'ndcg@20': np.float64(0.2227)} 
+2026-12-07 00:23:02.811 +00:00 | INFO     | trainer:_train_one_epoch:224 - epoch 23 5874.47s Train loss is [0.0398] 
+2026-12-07 00:23:12.208 +00:00 | INFO     | trainer:_train_one_epoch:232 - validate 23 cost time 9.40s, result: {'recall@20': np.float64(0.3544), 'ndcg@20': np.float64(0.2123)} 
+2026-12-07 00:23:20.764 +00:00 | INFO     | trainer:_train_one_epoch:240 - test 23 cost time 8.56s, result: {'recall@20': np.float64(0.3566), 'ndcg@20': np.float64(0.2146)} 
+2026-12-07 00:23:20.990 +00:00 | INFO     | trainer:train_model:180 - training end, best iteration 13, results: {'recall@20': np.float64(0.3637), 'ndcg@20': np.float64(0.221)}
+2026-12-07 00:23:20.991 +00:00 | INFO     | trainer:train_model:183 - final test result is:  {'recall@20': np.float64(0.3654), 'ndcg@20': np.float64(0.2239)}
+2026-12-07 00:23:21.753 +00:00 | INFO     | __main__:<module>:158 - train end total cost time: 127518.02007579803

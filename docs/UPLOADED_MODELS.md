@@ -8,17 +8,19 @@
 1. **LightGCN**: 탐색한 조합 전부(성능이 가장 낮은 것부터 가장 높은 것까지)의 지표와 가중치, 탐색 로그.
 2. **BIPN 최종 모델**: 행동 9개 모델과, 거기에 파생 행동 5개를 더한 모델(전체 사용자 학습).
    2026-12-08에 행동 9개 + engaged_span 17일 하나만 더한 모델도 추가했다.
+   2026-12-08에 행동 9개 + high_progress 10% 하나만 더한 모델도 추가했다.
 
 모든 수치는 설정마다 한 번 학습한 단일 실행 결과다.
 
 ## 1. 한눈에 보기
 
-test NDCG@20이 높은 순서다. 일곱 모델 모두 같은 사용자·작품·정답으로 채점했다(2절).
+test NDCG@20이 높은 순서다. 여덟 모델 모두 같은 사용자·작품·정답으로 채점했다(2절).
 
 | 모델 | 가중치 파일 | test NDCG@20 | test Recall@20 | val NDCG@20 |
 |---|---|---:|---:|---:|
 | **LightGCN λ=1e-4, K=3** (비교 기준) | `LightGCN/results/runs/lambda0.0001_layers3.pth` | **0.2455** | **0.3947** | **0.2424** |
 | LightGCN λ=1e-5, K=3 | `LightGCN/results/runs/lambda1e-05_layers3.pth` | 0.2402 | 0.3785 | 0.2371 |
+| BIPN 9개 + high_progress 10% | `BIPN/check_point/all9hp_full_b0.3_l2_0.0012026-12-05 12_58_03.pth` | 0.2239 | 0.3654 | 0.2210 |
 | BIPN 9개 행동 | `BIPN/check_point/all9_full_b0.3_l2_0.0012026-12-02 22_32_00.pth` | 0.2220 | 0.3636 | 0.2204 |
 | BIPN 9개 + 파생 5개 | `BIPN/check_point/all9_top5_full_b0.3_l2_0.0012026-12-07 11_43_15.pth` | 0.2220 | 0.3655 | 0.2212 |
 | BIPN 9개 + engaged_span 17일 | `BIPN/check_point/all9span17_full_b0.3_l2_0.0012026-12-05 19_40_46.pth` | 0.2220 | 0.3649 | 0.2201 |
@@ -27,7 +29,7 @@ test NDCG@20이 높은 순서다. 일곱 모델 모두 같은 사용자·작품�
 
 - **LightGCN의 비교 기준은 λ=1e-4, K=3이다.** validation NDCG@20으로 고른 조합이고, 논문의 기본값이기도 하다.
   나머지 LightGCN 조합은 탐색 과정에서 나온 것으로, λ에 따라 성능이 얼마나 달라지는지 보여 주는 참고 자료다.
-- BIPN 세 모델은 서로 구분되지 않는다(5절).
+- BIPN 세 모델은 서로 구분되지 않는다(5절). 9개 + high_progress 10%도 9개 행동과 구분되지 않는다(차이 0.005 미만, `docs/BIPN_ALL9_HIGH_PROGRESS_RESULTS.md`).
 
 ## 2. 공통 조건
 

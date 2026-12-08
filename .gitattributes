@@ -4,3 +4,4 @@
 
 # Shell scripts need Unix line endings (LF), or bash stops at the first line.
 BIPN/scripts/run_all_behaviors.sh text eol=lf
+BIPN/scripts/run_all9_hp_cloud.sh text eol=lf

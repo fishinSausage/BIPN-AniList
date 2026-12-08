@@ -1,0 +1,30 @@
+{
+ "model_name": "all9hp_full_b0.3_l2_0.001",
+ "settings": {
+  "data_name": "anilist_all_hp",
+  "behaviors": "['planning', 'current', 'paused', 'completed', 'repeating', 'dropped', 'dislike', 'neutral', 'high_progress', 'like']",
+  "embedding_size": "64",
+  "layers": "2",
+  "lr": "0.001",
+  "decay": "0.0",
+  "reg_weight": "0.001",
+  "log_reg": "0.3",
+  "batch_size": "1024",
+  "neg_count": "4",
+  "node_dropout": "0.75",
+  "message_dropout": "0.25",
+  "loss_type": "bpr",
+  "data_key": "ea8ffa95278b",
+  "select_metric": "ndcg@20"
+ },
+ "best_epoch": 13,
+ "validation": {
+  "recall@20": 0.3637,
+  "ndcg@20": 0.221
+ },
+ "test": {
+  "recall@20": 0.3654,
+  "ndcg@20": 0.2239
+ },
+ "patience": 10
+}
