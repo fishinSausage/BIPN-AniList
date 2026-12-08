@@ -1,0 +1,79 @@
+2026-12-05 19:41:30.686 | INFO     | __main__:<module>:153 - Namespace(embedding_size=64, reg_weight=0.001, log_reg=0.3, layers=2, graph='paper', reg='lightgcn', mix='bipn', gen_loss='none', point='sum', pair_sampling='bipn', node_dropout=0.75, message_dropout=0.25, omega=1, data_name='anilist_all_span', data_dir='./data/AniList_all_span', behaviors=['planning', 'current', 'paused', 'completed', 'repeating', 'dropped', 'dislike', 'neutral', 'engaged_span', 'like'], loss_type='bpr', neg_count=4, if_load_model=False, gpu_no=1, topk=[20], metrics=['recall', 'ndcg'], lr=0.001, decay=0.0, batch_size=1024, test_batch_size=1024, min_epoch=5, epochs=500, patience=10, num_workers=2, model_path='./check_point', check_point='', model_name='all9span17_full_b0.3_l2_0.001', device='cuda:0', resume=True, save_minutes=30.0, data_path='./data/AniList_all_span', select_metric='ndcg@20', data_key='2ab7cf222603', TIME='2026-12-05 19_40_46')
+2026-12-05 19:41:30.687 | INFO     | __main__:<module>:154 - BIPN(
+  (message_dropout): Dropout(p=0.25, inplace=False)
+  (user_embedding): Embedding(34776, 64, padding_idx=0)
+  (item_embedding): Embedding(90111, 64, padding_idx=0)
+  (global_Graph): LightGCN()
+  (behavior_Graph): LightGCN()
+  (RZ): Linear(in_features=138, out_features=128, bias=False)
+  (U): Linear(in_features=138, out_features=64, bias=False)
+  (bpr_loss): BPRLoss()
+  (emb_loss): EmbLoss()
+  (cross_loss): BCELoss()
+)
+2026-12-05 21:53:58.381 | INFO     | trainer:_train_one_epoch:224 - epoch 1 7947.68s Train loss is [0.1042] 
+2026-12-05 21:54:06.764 | INFO     | trainer:_train_one_epoch:232 - validate 1 cost time 8.37s, result: {'recall@20': 0.3245, 'ndcg@20': 0.1951} 
+2026-12-05 21:54:17.706 | INFO     | trainer:_train_one_epoch:240 - test 1 cost time 10.94s, result: {'recall@20': 0.3252, 'ndcg@20': 0.1974} 
+2026-12-05 23:59:25.388 | INFO     | trainer:_train_one_epoch:224 - epoch 2 7497.29s Train loss is [0.0610] 
+2026-12-05 23:59:31.687 | INFO     | trainer:_train_one_epoch:232 - validate 2 cost time 6.29s, result: {'recall@20': 0.3322, 'ndcg@20': 0.1983} 
+2026-12-05 23:59:36.578 | INFO     | trainer:_train_one_epoch:240 - test 2 cost time 4.89s, result: {'recall@20': 0.3364, 'ndcg@20': 0.2011} 
+2026-12-06 02:00:52.947 | INFO     | trainer:_train_one_epoch:224 - epoch 3 7267.11s Train loss is [0.0537] 
+2026-12-06 02:01:02.005 | INFO     | trainer:_train_one_epoch:232 - validate 3 cost time 9.05s, result: {'recall@20': 0.3486, 'ndcg@20': 0.2121} 
+2026-12-06 02:01:09.020 | INFO     | trainer:_train_one_epoch:240 - test 3 cost time 7.01s, result: {'recall@20': 0.3517, 'ndcg@20': 0.2149} 
+2026-12-06 04:01:56.364 | INFO     | trainer:_train_one_epoch:224 - epoch 4 7233.68s Train loss is [0.0502] 
+2026-12-06 04:02:02.171 | INFO     | trainer:_train_one_epoch:232 - validate 4 cost time 5.80s, result: {'recall@20': 0.3542, 'ndcg@20': 0.2154} 
+2026-12-06 04:02:07.071 | INFO     | trainer:_train_one_epoch:240 - test 4 cost time 4.90s, result: {'recall@20': 0.358, 'ndcg@20': 0.2178} 
+2026-12-06 06:02:33.987 | INFO     | trainer:_train_one_epoch:224 - epoch 5 7218.29s Train loss is [0.0484] 
+2026-12-06 06:02:39.380 | INFO     | trainer:_train_one_epoch:232 - validate 5 cost time 5.39s, result: {'recall@20': 0.3574, 'ndcg@20': 0.2165} 
+2026-12-06 06:02:44.177 | INFO     | trainer:_train_one_epoch:240 - test 5 cost time 4.80s, result: {'recall@20': 0.3638, 'ndcg@20': 0.221} 
+2026-12-06 08:03:15.912 | INFO     | trainer:_train_one_epoch:224 - epoch 6 7223.95s Train loss is [0.0471] 
+2026-12-06 08:03:21.292 | INFO     | trainer:_train_one_epoch:232 - validate 6 cost time 5.38s, result: {'recall@20': 0.3605, 'ndcg@20': 0.2187} 
+2026-12-06 08:03:26.120 | INFO     | trainer:_train_one_epoch:240 - test 6 cost time 4.83s, result: {'recall@20': 0.3608, 'ndcg@20': 0.2199} 
+2026-12-06 10:03:58.919 | INFO     | trainer:_train_one_epoch:224 - epoch 7 7220.18s Train loss is [0.0462] 
+2026-12-06 10:04:04.292 | INFO     | trainer:_train_one_epoch:232 - validate 7 cost time 5.37s, result: {'recall@20': 0.3563, 'ndcg@20': 0.2182} 
+2026-12-06 10:04:09.104 | INFO     | trainer:_train_one_epoch:240 - test 7 cost time 4.81s, result: {'recall@20': 0.361, 'ndcg@20': 0.2202} 
+2026-12-06 12:05:05.954 | INFO     | trainer:_train_one_epoch:224 - epoch 8 7256.74s Train loss is [0.0454] 
+2026-12-06 12:05:12.790 | INFO     | trainer:_train_one_epoch:232 - validate 8 cost time 6.83s, result: {'recall@20': 0.356, 'ndcg@20': 0.2164} 
+2026-12-06 12:05:18.509 | INFO     | trainer:_train_one_epoch:240 - test 8 cost time 5.72s, result: {'recall@20': 0.3571, 'ndcg@20': 0.2187} 
+2026-12-06 14:06:10.724 | INFO     | trainer:_train_one_epoch:224 - epoch 9 7252.08s Train loss is [0.0448] 
+2026-12-06 14:06:18.841 | INFO     | trainer:_train_one_epoch:232 - validate 9 cost time 8.11s, result: {'recall@20': 0.3603, 'ndcg@20': 0.219} 
+2026-12-06 14:06:25.550 | INFO     | trainer:_train_one_epoch:240 - test 9 cost time 6.71s, result: {'recall@20': 0.3628, 'ndcg@20': 0.2219} 
+2026-12-06 16:07:39.433 | INFO     | trainer:_train_one_epoch:224 - epoch 10 7259.28s Train loss is [0.0442] 
+2026-12-06 16:07:46.265 | INFO     | trainer:_train_one_epoch:232 - validate 10 cost time 6.83s, result: {'recall@20': 0.3582, 'ndcg@20': 0.218} 
+2026-12-06 16:07:51.873 | INFO     | trainer:_train_one_epoch:240 - test 10 cost time 5.61s, result: {'recall@20': 0.3605, 'ndcg@20': 0.2196} 
+2026-12-06 18:08:36.336 | INFO     | trainer:_train_one_epoch:224 - epoch 11 7244.35s Train loss is [0.0438] 
+2026-12-06 18:08:44.249 | INFO     | trainer:_train_one_epoch:232 - validate 11 cost time 7.91s, result: {'recall@20': 0.3602, 'ndcg@20': 0.2201} 
+2026-12-06 18:08:51.977 | INFO     | trainer:_train_one_epoch:240 - test 11 cost time 7.73s, result: {'recall@20': 0.3649, 'ndcg@20': 0.222} 
+2026-12-06 20:10:00.753 | INFO     | trainer:_train_one_epoch:224 - epoch 12 7257.56s Train loss is [0.0435] 
+2026-12-06 20:10:08.829 | INFO     | trainer:_train_one_epoch:232 - validate 12 cost time 8.07s, result: {'recall@20': 0.3579, 'ndcg@20': 0.2157} 
+2026-12-06 20:10:15.711 | INFO     | trainer:_train_one_epoch:240 - test 12 cost time 6.88s, result: {'recall@20': 0.3584, 'ndcg@20': 0.2175} 
+2026-12-06 22:11:11.477 | INFO     | trainer:_train_one_epoch:224 - epoch 13 7255.59s Train loss is [0.0431] 
+2026-12-06 22:11:19.339 | INFO     | trainer:_train_one_epoch:232 - validate 13 cost time 7.86s, result: {'recall@20': 0.3525, 'ndcg@20': 0.2133} 
+2026-12-06 22:11:25.675 | INFO     | trainer:_train_one_epoch:240 - test 13 cost time 6.34s, result: {'recall@20': 0.3559, 'ndcg@20': 0.2165} 
+2026-12-07 00:12:32.359 | INFO     | trainer:_train_one_epoch:224 - epoch 14 7266.54s Train loss is [0.0429] 
+2026-12-07 00:12:39.783 | INFO     | trainer:_train_one_epoch:232 - validate 14 cost time 7.42s, result: {'recall@20': 0.3556, 'ndcg@20': 0.2154} 
+2026-12-07 00:12:46.452 | INFO     | trainer:_train_one_epoch:240 - test 14 cost time 6.67s, result: {'recall@20': 0.3581, 'ndcg@20': 0.2185} 
+2026-12-07 02:13:36.410 | INFO     | trainer:_train_one_epoch:224 - epoch 15 7249.76s Train loss is [0.0426] 
+2026-12-07 02:13:43.786 | INFO     | trainer:_train_one_epoch:232 - validate 15 cost time 7.37s, result: {'recall@20': 0.3574, 'ndcg@20': 0.2179} 
+2026-12-07 02:13:49.730 | INFO     | trainer:_train_one_epoch:240 - test 15 cost time 5.94s, result: {'recall@20': 0.3593, 'ndcg@20': 0.2199} 
+2026-12-07 04:14:27.115 | INFO     | trainer:_train_one_epoch:224 - epoch 16 7237.27s Train loss is [0.0424] 
+2026-12-07 04:14:33.521 | INFO     | trainer:_train_one_epoch:232 - validate 16 cost time 6.41s, result: {'recall@20': 0.3551, 'ndcg@20': 0.2168} 
+2026-12-07 04:14:39.257 | INFO     | trainer:_train_one_epoch:240 - test 16 cost time 5.74s, result: {'recall@20': 0.357, 'ndcg@20': 0.2182} 
+2026-12-07 06:15:06.190 | INFO     | trainer:_train_one_epoch:224 - epoch 17 7226.82s Train loss is [0.0422] 
+2026-12-07 06:15:12.712 | INFO     | trainer:_train_one_epoch:232 - validate 17 cost time 6.52s, result: {'recall@20': 0.3584, 'ndcg@20': 0.2185} 
+2026-12-07 06:15:18.653 | INFO     | trainer:_train_one_epoch:240 - test 17 cost time 5.94s, result: {'recall@20': 0.3587, 'ndcg@20': 0.2196} 
+2026-12-07 08:16:01.146 | INFO     | trainer:_train_one_epoch:224 - epoch 18 7242.38s Train loss is [0.0420] 
+2026-12-07 08:16:07.594 | INFO     | trainer:_train_one_epoch:232 - validate 18 cost time 6.45s, result: {'recall@20': 0.3467, 'ndcg@20': 0.2089} 
+2026-12-07 08:16:13.478 | INFO     | trainer:_train_one_epoch:240 - test 18 cost time 5.88s, result: {'recall@20': 0.3494, 'ndcg@20': 0.2115} 
+2026-12-07 10:16:45.560 | INFO     | trainer:_train_one_epoch:224 - epoch 19 7231.96s Train loss is [0.0419] 
+2026-12-07 10:16:51.860 | INFO     | trainer:_train_one_epoch:232 - validate 19 cost time 6.30s, result: {'recall@20': 0.3567, 'ndcg@20': 0.2158} 
+2026-12-07 10:16:57.551 | INFO     | trainer:_train_one_epoch:240 - test 19 cost time 5.69s, result: {'recall@20': 0.3574, 'ndcg@20': 0.2183} 
+2026-12-07 12:17:33.593 | INFO     | trainer:_train_one_epoch:224 - epoch 20 7235.92s Train loss is [0.0416] 
+2026-12-07 12:17:40.069 | INFO     | trainer:_train_one_epoch:232 - validate 20 cost time 6.48s, result: {'recall@20': 0.3529, 'ndcg@20': 0.2142} 
+2026-12-07 12:17:45.908 | INFO     | trainer:_train_one_epoch:240 - test 20 cost time 5.84s, result: {'recall@20': 0.3551, 'ndcg@20': 0.216} 
+2026-12-07 14:18:39.049 | INFO     | trainer:_train_one_epoch:224 - epoch 21 7253.01s Train loss is [0.0415] 
+2026-12-07 14:18:46.955 | INFO     | trainer:_train_one_epoch:232 - validate 21 cost time 7.90s, result: {'recall@20': 0.3525, 'ndcg@20': 0.213} 
+2026-12-07 14:18:53.053 | INFO     | trainer:_train_one_epoch:240 - test 21 cost time 6.10s, result: {'recall@20': 0.355, 'ndcg@20': 0.2158} 
+2026-12-07 14:18:53.227 | INFO     | trainer:train_model:180 - training end, best iteration 11, results: {'recall@20': 0.3602, 'ndcg@20': 0.2201}
+2026-12-07 14:18:53.227 | INFO     | trainer:train_model:183 - final test result is:  {'recall@20': 0.3649, 'ndcg@20': 0.222}
+2026-12-07 14:18:59.454 | INFO     | __main__:<module>:158 - train end total cost time: 153492.9247226715

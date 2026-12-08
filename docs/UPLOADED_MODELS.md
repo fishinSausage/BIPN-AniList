@@ -7,12 +7,13 @@
 
 1. **LightGCN**: 탐색한 조합 전부(성능이 가장 낮은 것부터 가장 높은 것까지)의 지표와 가중치, 탐색 로그.
 2. **BIPN 최종 모델**: 행동 9개 모델과, 거기에 파생 행동 5개를 더한 모델(전체 사용자 학습).
+   2026-12-08에 행동 9개 + engaged_span 17일 하나만 더한 모델도 추가했다.
 
 모든 수치는 설정마다 한 번 학습한 단일 실행 결과다.
 
 ## 1. 한눈에 보기
 
-test NDCG@20이 높은 순서다. 여섯 모델 모두 같은 사용자·작품·정답으로 채점했다(2절).
+test NDCG@20이 높은 순서다. 일곱 모델 모두 같은 사용자·작품·정답으로 채점했다(2절).
 
 | 모델 | 가중치 파일 | test NDCG@20 | test Recall@20 | val NDCG@20 |
 |---|---|---:|---:|---:|
@@ -20,12 +21,13 @@ test NDCG@20이 높은 순서다. 여섯 모델 모두 같은 사용자·작품�
 | LightGCN λ=1e-5, K=3 | `LightGCN/results/runs/lambda1e-05_layers3.pth` | 0.2402 | 0.3785 | 0.2371 |
 | BIPN 9개 행동 | `BIPN/check_point/all9_full_b0.3_l2_0.0012026-12-02 22_32_00.pth` | 0.2220 | 0.3636 | 0.2204 |
 | BIPN 9개 + 파생 5개 | `BIPN/check_point/all9_top5_full_b0.3_l2_0.0012026-12-07 11_43_15.pth` | 0.2220 | 0.3655 | 0.2212 |
+| BIPN 9개 + engaged_span 17일 | `BIPN/check_point/all9span17_full_b0.3_l2_0.0012026-12-05 19_40_46.pth` | 0.2220 | 0.3649 | 0.2201 |
 | LightGCN λ=1e-6, K=1 | 없음 (지표만 있음) | 0.2184 | 0.3551 | 0.2162 |
 | LightGCN λ=1e-3, K=3 | `LightGCN/results/runs/lambda0.001_layers3.pth` | 0.1996 | 0.3282 | 0.1964 |
 
 - **LightGCN의 비교 기준은 λ=1e-4, K=3이다.** validation NDCG@20으로 고른 조합이고, 논문의 기본값이기도 하다.
   나머지 LightGCN 조합은 탐색 과정에서 나온 것으로, λ에 따라 성능이 얼마나 달라지는지 보여 주는 참고 자료다.
-- BIPN 두 모델은 서로 구분되지 않는다(5절).
+- BIPN 세 모델은 서로 구분되지 않는다(5절).
 
 ## 2. 공통 조건
 
@@ -146,6 +148,9 @@ top20 = state['item_ids'][scores.topk(20).indices]          # 점수 상위 20�
 | `BIPN/check_point/all9_top5_full_b0.3_l2_0.001_result.json` | 1 KB | 위 모델의 설정과 지표 |
 | `BIPN/log/all9_top5_full_b0.3_l2_0.001/anilist_all_top5_enb_64_2026-12-06 14_20_28.log` | 4 KB | epoch 1~6 로그 (중간에 멈춘 첫 실행) |
 | `BIPN/log/all9_top5_full_b0.3_l2_0.001/anilist_all_top5_enb_64_2026-12-07 11_43_15.log` | 6 KB | epoch 7~15 로그 (이어서 돌린 실행) |
+| `BIPN/check_point/all9span17_full_b0.3_l2_0.0012026-12-05 19_40_46.pth` | 32 MB | 행동 9개 + engaged_span 17일 모델의 best epoch 가중치 |
+| `BIPN/check_point/all9span17_full_b0.3_l2_0.001_result.json` | 1 KB | 위 모델의 설정과 지표 |
+| `BIPN/log/all9span17_full_b0.3_l2_0.001/anilist_all_span_enb_64_2026-12-05 19_40_46.log` | 10 KB | 실행 인자 전체와 epoch 1~21의 validation / test 값 (한 번에 끝까지 돈 실행) |
 
 로그를 함께 올린 이유: `_result.json`에는 `--graph`, `--reg` 같은 옵션이 기록되지 않는다.
 이 옵션들이 남아 있는 곳은 로그 첫 줄의 `Namespace(...)`뿐이다.
@@ -156,6 +161,7 @@ top20 = state['item_ids'][scores.topk(20).indices]          # 점수 상위 20�
 |---|---|---:|
 | 9개 (`all9_full`) | planning, current, paused, completed, repeating, dropped, dislike, neutral, **like(목표)** | 9 |
 | 9개 + 파생 5개 (`all9_top5_full`) | 위 9개 + high_progress 10%, engaged_span 17일, silent_drop 180일, liked_genre 30%, deep_read 10% | 14 |
+| 9개 + engaged_span (`all9span17_full`) | 위 9개 + engaged_span 17일 (PLANNING이 아니고 `created_at`에서 `updated_at`까지 17일 이상, 1,337,297행) | 10 |
 
 - 앞의 6개는 행의 `status`다. dislike와 neutral은 점수가 있지만 like가 아닌 행이고, `score_100`이 40 이하면 dislike다.
 - 파생 5개는 like만 쓰는 BIPN에 하나씩 더했을 때 성능이 높았던 순서의 상위 5개다. 정의와 기준값은
@@ -168,8 +174,13 @@ top20 = state['item_ids'][scores.topk(20).indices]          # 점수 상위 20�
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 9개 | 10 / 20 | 8,172,059 | 약 30시간 | 0.3619 | 0.2204 | 0.3636 | 0.2220 |
 | 9개 + 파생 5개 | 5 / 15 | 14,848,663 | 약 40시간 | 0.3634 | 0.2212 | 0.3655 | 0.2220 |
+| 9개 + engaged_span 17일 | 11 / 21 | 9,509,356 | 약 43시간 (RTX 4060) | 0.3602 | 0.2201 | 0.3649 | 0.2220 |
 
-test @10·Hit 지표다.
+9개 + engaged_span 모델의 epoch별 validation NDCG@20은 epoch 6부터 평탄하다. epoch 7~16 평균은 0.2171로,
+9개 모델의 같은 구간 평균(0.2183, 표준편차 0.0017)과 구분되지 않는다. like만 쓰는 BIPN에 더했을 때는
+test NDCG@20이 0.1776에서 0.2100으로 올랐지만(`docs/silent_drop_and_engaged_span.md`), 9개 행동 위에서는 효과가 없다.
+
+test @10·Hit 지표다. 9개 + engaged_span 모델은 다시 채점하지 않아 @10·Hit 값이 없다.
 
 | 모델 | Recall@10 | NDCG@10 | Hit@10 | Hit@20 |
 |---|---:|---:|---:|---:|
@@ -178,8 +189,10 @@ test @10·Hit 지표다.
 
 ### 4.4 학습 설정
 
-두 모델의 설정은 같다. 실행 스크립트는 `BIPN/scripts/run_all_behaviors.sh`(9개)와
-`BIPN/scripts/run_all9_top5.sh`(9개 + 파생 5개)다.
+세 모델의 설정은 같다. 실행 스크립트는 `BIPN/scripts/run_all_behaviors.sh`(9개),
+`BIPN/scripts/run_all9_top5.sh`(9개 + 파생 5개), `BIPN/scripts/run_all9_engaged_span.bat`(9개 + engaged_span,
+Windows에서 더블클릭)이다. 9개 + engaged_span 실행만 `--num_workers` 2를 썼다(학습 샘플을 만드는 프로세스 수이고,
+모델 설정은 아니다).
 
 | 항목 | 값 |
 |---|---|
@@ -192,19 +205,20 @@ test @10·Hit 지표다.
 | 조기 종료 (`--patience`) | validation NDCG@20이 10 epoch 동안 오르지 않으면 종료 |
 | seed | 2021 |
 
-β와 L2는 사용자 10% 표본에서 9개 행동으로 고른 값이다. 9개 + 파생 5개 모델은 그 값을 그대로 썼고 따로 맞추지 않았다.
+β와 L2는 사용자 10% 표본에서 9개 행동으로 고른 값이다. 9개 + 파생 5개 모델과 9개 + engaged_span 모델은 그 값을
+그대로 썼고 따로 맞추지 않았다.
 
 ### 4.5 `.pth` 안의 내용과 쓰는 법
 
 BIPN의 `.pth`는 `model.state_dict()`, 즉 가중치만 들어 있다(`BIPN/codes/trainer.py`에서 저장).
 
-| 키 | 9개 모델 | 9개 + 파생 5개 모델 |
-|---|---|---|
-| `bhv_embs` | 9 × 9 | 14 × 14 |
-| `user_embedding.weight` | 34,776 × 64 | 34,776 × 64 |
-| `item_embedding.weight` | 90,111 × 64 | 90,111 × 64 |
-| `RZ.weight` | 128 × 137 | 128 × 142 |
-| `U.weight` | 64 × 137 | 64 × 142 |
+| 키 | 9개 모델 | 9개 + 파생 5개 모델 | 9개 + engaged_span 모델 |
+|---|---|---|---|
+| `bhv_embs` | 9 × 9 | 14 × 14 | 10 × 10 |
+| `user_embedding.weight` | 34,776 × 64 | 34,776 × 64 | 34,776 × 64 |
+| `item_embedding.weight` | 90,111 × 64 | 90,111 × 64 | 90,111 × 64 |
+| `RZ.weight` | 128 × 137 | 128 × 142 | 128 × 138 |
+| `U.weight` | 64 × 137 | 64 × 142 | 64 × 138 |
 
 LightGCN과 달리 임베딩만으로는 점수를 낼 수 없다. 점수 계산에 그래프와 사용자별 like 목록이 필요하기 때문이다.
 가중치를 쓰려면 다음이 맞아야 한다.
@@ -220,10 +234,14 @@ LightGCN과 달리 임베딩만으로는 점수를 낼 수 없다. 점수 계산
    python data/AniList/data_process.py --train <train.csv> --validation <validation.csv> --test <test.csv> \
        --behaviors all --extra high_progress engaged_span silent_drop liked_genre deep_read \
        --cutoff 0.1 17 180 0.3 0.1 --out data/AniList_all_top5
+
+   # 9개 + engaged_span 모델용: data/AniList_all_span
+   python data/AniList/data_process.py --train <train.csv> --validation <validation.csv> --test <test.csv> \
+       --behaviors all --extra engaged_span --cutoff 17 --out data/AniList_all_span
    ```
 
    만든 폴더의 `data_key.txt`가 `_result.json`의 `data_key`와 같으면 같은 데이터다
-   (9개: `0ec42f10d58b`, 9개 + 파생 5개: `526bea202c2a`).
+   (9개: `0ec42f10d58b`, 9개 + 파생 5개: `526bea202c2a`, 9개 + engaged_span: `2ab7cf222603`).
 2. **같은 모델 설정.** `BIPN/codes/model.py`의 `BIPN`을 4.4절의 값으로 만들고 `load_state_dict`로 불러온다.
    `--graph paper`를 빠뜨리면 그래프 계산이 달라져서 점수가 달라진다.
 3. 사용자와 작품 번호는 1부터 시작한다(0번 행은 비어 있다). AniList id와의 대응은 변환 폴더의
@@ -236,6 +254,7 @@ LightGCN과 달리 임베딩만으로는 점수를 낼 수 없다. 점수 계산
 1. **BIPN 9개와 9개 + 파생 5개의 차이는 노이즈 범위다.** validation NDCG@20 차이는 +0.0008인데, 9개 모델의
    평탄 구간(epoch 7~16)에서 epoch 사이 표준편차가 0.0017이다. test NDCG@20은 소수 5자리까지 같고
    (0.222023 대 0.222018), Hit@10과 Hit@20은 9개 + 파생 5개 쪽이 조금 낮다.
+   9개 + engaged_span도 같다. validation NDCG@20 차이는 −0.0003, test NDCG@20은 소수 4자리까지 같다(0.2220).
 2. **BIPN은 LightGCN 비교 기준보다 낮다.** test NDCG@20은 0.0235, test Recall@20은 0.0292~0.0311 낮다.
 3. **BIPN이 LightGCN의 λ=1e-3 조합보다 높은 것은 "LightGCN보다 낫다"는 뜻이 아니다.** λ=1e-3은 정규화가
    너무 강해서 탐색에서 탈락한 조합이다. 모델끼리 비교할 때는 validation으로 고른 조합끼리 비교한다.
@@ -247,7 +266,7 @@ LightGCN과 달리 임베딩만으로는 점수를 낼 수 없다. 점수 계산
 
 | 내용 | 위치 (학습한 PC에만 있음) | 이유 |
 |---|---|---|
-| 변환 데이터 | `BIPN/data/AniList_all`, `BIPN/data/AniList_all_top5` | 용량이 크고 CSV에서 다시 만들 수 있다(4.5절) |
+| 변환 데이터 | `BIPN/data/AniList_all`, `BIPN/data/AniList_all_top5`, `BIPN/data/AniList_all_span` | 용량이 크고 CSV에서 다시 만들 수 있다(4.5절) |
 | LightGCN 전처리 캐시 | `LightGCN/cache/` | 108 MB. GitHub의 파일 한도(100 MB)를 넘고, CSV에서 다시 만들어진다 |
 | 이어하기 파일 | `BIPN/check_point/*_resume.pt` | 끝난 실행에서는 진행 상태만 들어 있고 가중치가 없다 |
 | 10% 표본 모델 | `BIPN/check_point/all9_s10_*` | β와 L2를 고르는 데만 쓴 중간 결과다 |
