@@ -1,0 +1,16 @@
+{
+ "best_epoch": 435,
+ "epochs": 485,
+ "validation": {
+  "recall@20": 0.375665,
+  "ndcg@20": 0.237121
+ },
+ "test": {
+  "recall@20": 0.378485,
+  "ndcg@20": 0.240217
+ },
+ "seconds": 2969.9,
+ "seconds_per_epoch": 6.12,
+ "lambda": 1e-05,
+ "layers": 3
+}

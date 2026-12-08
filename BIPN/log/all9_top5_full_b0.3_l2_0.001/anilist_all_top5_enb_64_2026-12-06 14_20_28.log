@@ -1,0 +1,31 @@
+2026-12-06 14:21:10.833 | INFO     | __main__:<module>:153 - Namespace(embedding_size=64, reg_weight=0.001, log_reg=0.3, layers=2, graph='paper', reg='lightgcn', mix='bipn', gen_loss='none', point='sum', pair_sampling='bipn', node_dropout=0.75, message_dropout=0.25, omega=1, data_name='anilist_all_top5', data_dir='./data/AniList_all_top5', behaviors=['planning', 'current', 'paused', 'completed', 'repeating', 'dropped', 'dislike', 'neutral', 'high_progress', 'engaged_span', 'silent_drop', 'liked_genre', 'deep_read', 'like'], loss_type='bpr', neg_count=4, if_load_model=False, gpu_no=1, topk=[20], metrics=['recall', 'ndcg'], lr=0.001, decay=0.0, batch_size=1024, test_batch_size=1024, min_epoch=5, epochs=500, patience=10, num_workers=4, model_path='./check_point', check_point='', model_name='all9_top5_full_b0.3_l2_0.001', device='cuda:0', resume=True, save_minutes=30.0, data_path='./data/AniList_all_top5', select_metric='ndcg@20', data_key='526bea202c2a', TIME='2026-12-06 14_20_28')
+2026-12-06 14:21:10.833 | INFO     | __main__:<module>:154 - BIPN(
+  (message_dropout): Dropout(p=0.25, inplace=False)
+  (user_embedding): Embedding(34776, 64, padding_idx=0)
+  (item_embedding): Embedding(90111, 64, padding_idx=0)
+  (global_Graph): LightGCN()
+  (behavior_Graph): LightGCN()
+  (RZ): Linear(in_features=142, out_features=128, bias=False)
+  (U): Linear(in_features=142, out_features=64, bias=False)
+  (bpr_loss): BPRLoss()
+  (emb_loss): EmbLoss()
+  (cross_loss): BCELoss()
+)
+2026-12-06 17:00:49.255 | INFO     | trainer:_train_one_epoch:224 - epoch 1 9578.42s Train loss is [0.0864] 
+2026-12-06 17:00:52.248 | INFO     | trainer:_train_one_epoch:232 - validate 1 cost time 2.99s, result: {'recall@20': 0.3325, 'ndcg@20': 0.1986} 
+2026-12-06 17:00:54.904 | INFO     | trainer:_train_one_epoch:240 - test 1 cost time 2.66s, result: {'recall@20': 0.3339, 'ndcg@20': 0.2002} 
+2026-12-06 19:40:55.164 | INFO     | trainer:_train_one_epoch:224 - epoch 2 9590.68s Train loss is [0.0525] 
+2026-12-06 19:40:58.011 | INFO     | trainer:_train_one_epoch:232 - validate 2 cost time 2.85s, result: {'recall@20': 0.3565, 'ndcg@20': 0.2158} 
+2026-12-06 19:41:00.631 | INFO     | trainer:_train_one_epoch:240 - test 2 cost time 2.62s, result: {'recall@20': 0.3562, 'ndcg@20': 0.2156} 
+2026-12-06 22:20:45.217 | INFO     | trainer:_train_one_epoch:224 - epoch 3 9575.05s Train loss is [0.0476] 
+2026-12-06 22:20:48.062 | INFO     | trainer:_train_one_epoch:232 - validate 3 cost time 2.84s, result: {'recall@20': 0.3586, 'ndcg@20': 0.2171} 
+2026-12-06 22:20:50.674 | INFO     | trainer:_train_one_epoch:240 - test 3 cost time 2.61s, result: {'recall@20': 0.3581, 'ndcg@20': 0.218} 
+2026-12-07 01:00:43.400 | INFO     | trainer:_train_one_epoch:224 - epoch 4 9583.41s Train loss is [0.0452] 
+2026-12-07 01:00:46.250 | INFO     | trainer:_train_one_epoch:232 - validate 4 cost time 2.85s, result: {'recall@20': 0.3629, 'ndcg@20': 0.221} 
+2026-12-07 01:00:48.866 | INFO     | trainer:_train_one_epoch:240 - test 4 cost time 2.62s, result: {'recall@20': 0.3653, 'ndcg@20': 0.2223} 
+2026-12-07 03:40:37.762 | INFO     | trainer:_train_one_epoch:224 - epoch 5 9579.36s Train loss is [0.0439] 
+2026-12-07 03:40:40.609 | INFO     | trainer:_train_one_epoch:232 - validate 5 cost time 2.85s, result: {'recall@20': 0.3634, 'ndcg@20': 0.2212} 
+2026-12-07 03:40:43.225 | INFO     | trainer:_train_one_epoch:240 - test 5 cost time 2.62s, result: {'recall@20': 0.3655, 'ndcg@20': 0.222} 
+2026-12-07 06:20:33.067 | INFO     | trainer:_train_one_epoch:224 - epoch 6 9580.17s Train loss is [0.0429] 
+2026-12-07 06:20:35.914 | INFO     | trainer:_train_one_epoch:232 - validate 6 cost time 2.85s, result: {'recall@20': 0.364, 'ndcg@20': 0.2203} 
+2026-12-07 06:20:38.533 | INFO     | trainer:_train_one_epoch:240 - test 6 cost time 2.62s, result: {'recall@20': 0.3655, 'ndcg@20': 0.2218} 

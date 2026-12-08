@@ -1,0 +1,52 @@
+{
+ "model": "LightGCN",
+ "chosen_by": "validation ndcg@20",
+ "best_hyperparameters": {
+  "lambda": 0.0001,
+  "layers": 3
+ },
+ "best_epoch": 575,
+ "validation": {
+  "recall@20": 0.390782,
+  "ndcg@20": 0.242395
+ },
+ "test": {
+  "recall@20": 0.394726,
+  "ndcg@20": 0.245488
+ },
+ "fixed_settings": {
+  "embedding_size": 64,
+  "learning_rate": 0.001,
+  "batch_size": 1024,
+  "max_epochs": 1000,
+  "patience_epochs": 50,
+  "eval_every": 5,
+  "seed": 2020,
+  "top_k": 20,
+  "select": "ndcg@20"
+ },
+ "searched": {
+  "profile": "focused",
+  "lambda": [
+   1e-05,
+   0.0001,
+   0.001
+  ],
+  "layers": [
+   3
+  ]
+ },
+ "train_column": "scaled_like",
+ "answer_column": "eval_like",
+ "files": {
+  "train": "/home/seunghoo/Desktop/capstone/BIPN-AniList/BIPN/data/AniList/train.csv",
+  "validation": "/home/seunghoo/Desktop/capstone/BIPN-AniList/BIPN/data/AniList/validation.csv",
+  "test": "/home/seunghoo/Desktop/capstone/BIPN-AniList/BIPN/data/AniList/test.csv"
+ },
+ "users": 34775,
+ "titles": 90110,
+ "train_likes": 643843,
+ "validation_answers": 88758,
+ "test_answers": 89089,
+ "weights": "best_model.pth"
+}

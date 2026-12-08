@@ -1,0 +1,14 @@
+{
+ "data": "4b0ba9a9fb18d74b",
+ "settings": {
+  "embedding_size": 64,
+  "learning_rate": 0.001,
+  "batch_size": 1024,
+  "max_epochs": 1000,
+  "patience_epochs": 50,
+  "eval_every": 5,
+  "seed": 2020,
+  "top_k": 20,
+  "select": "ndcg@20"
+ }
+}

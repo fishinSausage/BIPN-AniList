@@ -1,0 +1,508 @@
+
+[4/4] Grid search: 20 combinations, device cuda:0 (NVIDIA GeForce RTX 5070 Ti), started 2026-11-29 14:01
+      To stop, close this window. Start it again to continue.
+
+=== 1 of 20: lambda=0.0001 layers=3 ===
+  epoch 1 took 6.2 s (592 batches)
+  epoch    5 | loss 0.0619 | validation recall@20 0.2391  ndcg@20 0.1384 | best ndcg@20 0.1384 at epoch 5 | 0.5 min
+  epoch   10 | loss 0.0572 | validation recall@20 0.2393  ndcg@20 0.1385 | best ndcg@20 0.1385 at epoch 10 | 1.0 min
+  epoch   15 | loss 0.0532 | validation recall@20 0.2391  ndcg@20 0.1386 | best ndcg@20 0.1386 at epoch 15 | 1.5 min
+  epoch   20 | loss 0.0493 | validation recall@20 0.2399  ndcg@20 0.1387 | best ndcg@20 0.1387 at epoch 20 | 2.0 min
+  epoch   25 | loss 0.0422 | validation recall@20 0.2463  ndcg@20 0.1458 | best ndcg@20 0.1458 at epoch 25 | 2.5 min
+  epoch   30 | loss 0.0346 | validation recall@20 0.2714  ndcg@20 0.1645 | best ndcg@20 0.1645 at epoch 30 | 3.0 min
+  epoch   35 | loss 0.0300 | validation recall@20 0.2826  ndcg@20 0.1718 | best ndcg@20 0.1718 at epoch 35 | 3.5 min
+  epoch   40 | loss 0.0266 | validation recall@20 0.2893  ndcg@20 0.1756 | best ndcg@20 0.1756 at epoch 40 | 4.0 min
+  epoch   45 | loss 0.0244 | validation recall@20 0.2949  ndcg@20 0.1783 | best ndcg@20 0.1783 at epoch 45 | 4.5 min
+  epoch   50 | loss 0.0220 | validation recall@20 0.2989  ndcg@20 0.1812 | best ndcg@20 0.1812 at epoch 50 | 5.0 min
+  epoch   55 | loss 0.0205 | validation recall@20 0.3035  ndcg@20 0.1839 | best ndcg@20 0.1839 at epoch 55 | 5.5 min
+  epoch   60 | loss 0.0193 | validation recall@20 0.3089  ndcg@20 0.1870 | best ndcg@20 0.1870 at epoch 60 | 6.1 min
+  epoch   65 | loss 0.0178 | validation recall@20 0.3122  ndcg@20 0.1890 | best ndcg@20 0.1890 at epoch 65 | 6.6 min
+  epoch   70 | loss 0.0167 | validation recall@20 0.3143  ndcg@20 0.1908 | best ndcg@20 0.1908 at epoch 70 | 7.1 min
+  epoch   75 | loss 0.0166 | validation recall@20 0.3177  ndcg@20 0.1928 | best ndcg@20 0.1928 at epoch 75 | 7.6 min
+  epoch   80 | loss 0.0156 | validation recall@20 0.3202  ndcg@20 0.1943 | best ndcg@20 0.1943 at epoch 80 | 8.1 min
+  epoch   85 | loss 0.0147 | validation recall@20 0.3223  ndcg@20 0.1958 | best ndcg@20 0.1958 at epoch 85 | 8.6 min
+  epoch   90 | loss 0.0143 | validation recall@20 0.3250  ndcg@20 0.1969 | best ndcg@20 0.1969 at epoch 90 | 9.1 min
+  epoch   95 | loss 0.0140 | validation recall@20 0.3271  ndcg@20 0.1986 | best ndcg@20 0.1986 at epoch 95 | 9.6 min
+  epoch  100 | loss 0.0133 | validation recall@20 0.3290  ndcg@20 0.1999 | best ndcg@20 0.1999 at epoch 100 | 10.1 min
+  epoch  105 | loss 0.0134 | validation recall@20 0.3313  ndcg@20 0.2014 | best ndcg@20 0.2014 at epoch 105 | 10.6 min
+  epoch  110 | loss 0.0130 | validation recall@20 0.3327  ndcg@20 0.2030 | best ndcg@20 0.2030 at epoch 110 | 11.1 min
+  epoch  115 | loss 0.0122 | validation recall@20 0.3353  ndcg@20 0.2040 | best ndcg@20 0.2040 at epoch 115 | 11.6 min
+  epoch  120 | loss 0.0119 | validation recall@20 0.3378  ndcg@20 0.2052 | best ndcg@20 0.2052 at epoch 120 | 12.1 min
+  epoch  125 | loss 0.0118 | validation recall@20 0.3382  ndcg@20 0.2060 | best ndcg@20 0.2060 at epoch 125 | 12.6 min
+  epoch  130 | loss 0.0113 | validation recall@20 0.3389  ndcg@20 0.2067 | best ndcg@20 0.2067 at epoch 130 | 13.1 min
+  epoch  135 | loss 0.0110 | validation recall@20 0.3412  ndcg@20 0.2081 | best ndcg@20 0.2081 at epoch 135 | 13.6 min
+  epoch  140 | loss 0.0109 | validation recall@20 0.3427  ndcg@20 0.2095 | best ndcg@20 0.2095 at epoch 140 | 14.1 min
+  epoch  145 | loss 0.0110 | validation recall@20 0.3448  ndcg@20 0.2106 | best ndcg@20 0.2106 at epoch 145 | 14.6 min
+  epoch  150 | loss 0.0107 | validation recall@20 0.3457  ndcg@20 0.2112 | best ndcg@20 0.2112 at epoch 150 | 15.1 min
+  epoch  155 | loss 0.0104 | validation recall@20 0.3459  ndcg@20 0.2120 | best ndcg@20 0.2120 at epoch 155 | 15.6 min
+  epoch  160 | loss 0.0103 | validation recall@20 0.3470  ndcg@20 0.2129 | best ndcg@20 0.2129 at epoch 160 | 16.1 min
+  epoch  165 | loss 0.0102 | validation recall@20 0.3492  ndcg@20 0.2145 | best ndcg@20 0.2145 at epoch 165 | 16.6 min
+  epoch  170 | loss 0.0098 | validation recall@20 0.3510  ndcg@20 0.2159 | best ndcg@20 0.2159 at epoch 170 | 17.1 min
+  epoch  175 | loss 0.0094 | validation recall@20 0.3530  ndcg@20 0.2171 | best ndcg@20 0.2171 at epoch 175 | 17.6 min
+  epoch  180 | loss 0.0094 | validation recall@20 0.3542  ndcg@20 0.2178 | best ndcg@20 0.2178 at epoch 180 | 18.1 min
+  epoch  185 | loss 0.0093 | validation recall@20 0.3552  ndcg@20 0.2181 | best ndcg@20 0.2181 at epoch 185 | 18.6 min
+  epoch  190 | loss 0.0093 | validation recall@20 0.3567  ndcg@20 0.2193 | best ndcg@20 0.2193 at epoch 190 | 19.2 min
+  epoch  195 | loss 0.0089 | validation recall@20 0.3590  ndcg@20 0.2202 | best ndcg@20 0.2202 at epoch 195 | 19.7 min
+  epoch  200 | loss 0.0091 | validation recall@20 0.3588  ndcg@20 0.2211 | best ndcg@20 0.2211 at epoch 200 | 20.2 min
+  epoch  205 | loss 0.0092 | validation recall@20 0.3593  ndcg@20 0.2214 | best ndcg@20 0.2214 at epoch 205 | 20.7 min
+  epoch  210 | loss 0.0089 | validation recall@20 0.3603  ndcg@20 0.2222 | best ndcg@20 0.2222 at epoch 210 | 21.2 min
+  epoch  215 | loss 0.0085 | validation recall@20 0.3614  ndcg@20 0.2230 | best ndcg@20 0.2230 at epoch 215 | 21.7 min
+  epoch  220 | loss 0.0086 | validation recall@20 0.3624  ndcg@20 0.2234 | best ndcg@20 0.2234 at epoch 220 | 22.2 min
+  epoch  225 | loss 0.0084 | validation recall@20 0.3637  ndcg@20 0.2242 | best ndcg@20 0.2242 at epoch 225 | 22.7 min
+  epoch  230 | loss 0.0085 | validation recall@20 0.3653  ndcg@20 0.2251 | best ndcg@20 0.2251 at epoch 230 | 23.2 min
+  epoch  235 | loss 0.0085 | validation recall@20 0.3668  ndcg@20 0.2259 | best ndcg@20 0.2259 at epoch 235 | 23.7 min
+  epoch  240 | loss 0.0083 | validation recall@20 0.3680  ndcg@20 0.2266 | best ndcg@20 0.2266 at epoch 240 | 24.2 min
+  epoch  245 | loss 0.0082 | validation recall@20 0.3685  ndcg@20 0.2268 | best ndcg@20 0.2268 at epoch 245 | 24.7 min
+  epoch  250 | loss 0.0082 | validation recall@20 0.3691  ndcg@20 0.2274 | best ndcg@20 0.2274 at epoch 250 | 25.2 min
+  epoch  255 | loss 0.0079 | validation recall@20 0.3701  ndcg@20 0.2277 | best ndcg@20 0.2277 at epoch 255 | 25.7 min
+  epoch  260 | loss 0.0078 | validation recall@20 0.3706  ndcg@20 0.2283 | best ndcg@20 0.2283 at epoch 260 | 26.2 min
+  epoch  265 | loss 0.0079 | validation recall@20 0.3708  ndcg@20 0.2283 | best ndcg@20 0.2283 at epoch 260 | 26.7 min
+  epoch  270 | loss 0.0079 | validation recall@20 0.3719  ndcg@20 0.2285 | best ndcg@20 0.2285 at epoch 270 | 27.2 min
+  epoch  275 | loss 0.0078 | validation recall@20 0.3721  ndcg@20 0.2294 | best ndcg@20 0.2294 at epoch 275 | 27.7 min
+  epoch  280 | loss 0.0079 | validation recall@20 0.3716  ndcg@20 0.2297 | best ndcg@20 0.2297 at epoch 280 | 28.2 min
+  epoch  285 | loss 0.0076 | validation recall@20 0.3730  ndcg@20 0.2303 | best ndcg@20 0.2303 at epoch 285 | 28.7 min
+  epoch  290 | loss 0.0076 | validation recall@20 0.3727  ndcg@20 0.2303 | best ndcg@20 0.2303 at epoch 290 | 29.2 min
+  epoch  295 | loss 0.0076 | validation recall@20 0.3741  ndcg@20 0.2305 | best ndcg@20 0.2305 at epoch 295 | 29.7 min
+  epoch  300 | loss 0.0077 | validation recall@20 0.3749  ndcg@20 0.2310 | best ndcg@20 0.2310 at epoch 300 | 30.2 min
+  epoch  305 | loss 0.0076 | validation recall@20 0.3754  ndcg@20 0.2310 | best ndcg@20 0.2310 at epoch 300 | 30.7 min
+  epoch  310 | loss 0.0074 | validation recall@20 0.3758  ndcg@20 0.2316 | best ndcg@20 0.2316 at epoch 310 | 31.2 min
+  epoch  315 | loss 0.0073 | validation recall@20 0.3761  ndcg@20 0.2320 | best ndcg@20 0.2320 at epoch 315 | 31.7 min
+  epoch  320 | loss 0.0072 | validation recall@20 0.3769  ndcg@20 0.2323 | best ndcg@20 0.2323 at epoch 320 | 32.2 min
+  epoch  325 | loss 0.0074 | validation recall@20 0.3769  ndcg@20 0.2323 | best ndcg@20 0.2323 at epoch 325 | 32.8 min
+  epoch  330 | loss 0.0072 | validation recall@20 0.3772  ndcg@20 0.2330 | best ndcg@20 0.2330 at epoch 330 | 33.3 min
+  epoch  335 | loss 0.0072 | validation recall@20 0.3781  ndcg@20 0.2337 | best ndcg@20 0.2337 at epoch 335 | 33.8 min
+  epoch  340 | loss 0.0071 | validation recall@20 0.3783  ndcg@20 0.2337 | best ndcg@20 0.2337 at epoch 335 | 34.3 min
+  epoch  345 | loss 0.0072 | validation recall@20 0.3796  ndcg@20 0.2345 | best ndcg@20 0.2345 at epoch 345 | 34.8 min
+  epoch  350 | loss 0.0071 | validation recall@20 0.3802  ndcg@20 0.2348 | best ndcg@20 0.2348 at epoch 350 | 35.3 min
+  epoch  355 | loss 0.0070 | validation recall@20 0.3803  ndcg@20 0.2344 | best ndcg@20 0.2348 at epoch 350 | 35.8 min
+  epoch  360 | loss 0.0072 | validation recall@20 0.3806  ndcg@20 0.2353 | best ndcg@20 0.2353 at epoch 360 | 36.3 min
+  epoch  365 | loss 0.0071 | validation recall@20 0.3807  ndcg@20 0.2355 | best ndcg@20 0.2355 at epoch 365 | 36.8 min
+  epoch  370 | loss 0.0070 | validation recall@20 0.3809  ndcg@20 0.2357 | best ndcg@20 0.2357 at epoch 370 | 37.3 min
+  epoch  375 | loss 0.0070 | validation recall@20 0.3810  ndcg@20 0.2358 | best ndcg@20 0.2358 at epoch 375 | 37.8 min
+  epoch  380 | loss 0.0068 | validation recall@20 0.3818  ndcg@20 0.2359 | best ndcg@20 0.2359 at epoch 380 | 38.3 min
+  epoch  385 | loss 0.0068 | validation recall@20 0.3825  ndcg@20 0.2366 | best ndcg@20 0.2366 at epoch 385 | 38.8 min
+  epoch  390 | loss 0.0068 | validation recall@20 0.3824  ndcg@20 0.2364 | best ndcg@20 0.2366 at epoch 385 | 39.3 min
+  epoch  395 | loss 0.0069 | validation recall@20 0.3835  ndcg@20 0.2369 | best ndcg@20 0.2369 at epoch 395 | 39.8 min
+  epoch  400 | loss 0.0068 | validation recall@20 0.3821  ndcg@20 0.2363 | best ndcg@20 0.2369 at epoch 395 | 40.3 min
+  epoch  405 | loss 0.0069 | validation recall@20 0.3832  ndcg@20 0.2368 | best ndcg@20 0.2369 at epoch 395 | 40.8 min
+  epoch  410 | loss 0.0071 | validation recall@20 0.3832  ndcg@20 0.2374 | best ndcg@20 0.2374 at epoch 410 | 41.3 min
+  epoch  415 | loss 0.0069 | validation recall@20 0.3836  ndcg@20 0.2381 | best ndcg@20 0.2381 at epoch 415 | 41.8 min
+  epoch  420 | loss 0.0067 | validation recall@20 0.3844  ndcg@20 0.2379 | best ndcg@20 0.2381 at epoch 415 | 42.3 min
+  epoch  425 | loss 0.0067 | validation recall@20 0.3850  ndcg@20 0.2382 | best ndcg@20 0.2382 at epoch 425 | 42.8 min
+  epoch  430 | loss 0.0066 | validation recall@20 0.3847  ndcg@20 0.2382 | best ndcg@20 0.2382 at epoch 425 | 43.3 min
+  epoch  435 | loss 0.0068 | validation recall@20 0.3849  ndcg@20 0.2381 | best ndcg@20 0.2382 at epoch 425 | 43.8 min
+  epoch  440 | loss 0.0066 | validation recall@20 0.3853  ndcg@20 0.2386 | best ndcg@20 0.2386 at epoch 440 | 44.3 min
+  epoch  445 | loss 0.0067 | validation recall@20 0.3855  ndcg@20 0.2387 | best ndcg@20 0.2387 at epoch 445 | 44.8 min
+  epoch  450 | loss 0.0066 | validation recall@20 0.3847  ndcg@20 0.2381 | best ndcg@20 0.2387 at epoch 445 | 45.3 min
+  epoch  455 | loss 0.0066 | validation recall@20 0.3851  ndcg@20 0.2382 | best ndcg@20 0.2387 at epoch 445 | 45.8 min
+  epoch  460 | loss 0.0067 | validation recall@20 0.3855  ndcg@20 0.2386 | best ndcg@20 0.2387 at epoch 445 | 46.3 min
+  epoch  465 | loss 0.0067 | validation recall@20 0.3857  ndcg@20 0.2388 | best ndcg@20 0.2388 at epoch 465 | 46.8 min
+  epoch  470 | loss 0.0064 | validation recall@20 0.3864  ndcg@20 0.2393 | best ndcg@20 0.2393 at epoch 470 | 47.3 min
+  epoch  475 | loss 0.0066 | validation recall@20 0.3871  ndcg@20 0.2398 | best ndcg@20 0.2398 at epoch 475 | 47.9 min
+  epoch  480 | loss 0.0064 | validation recall@20 0.3866  ndcg@20 0.2395 | best ndcg@20 0.2398 at epoch 475 | 48.4 min
+  epoch  485 | loss 0.0067 | validation recall@20 0.3872  ndcg@20 0.2401 | best ndcg@20 0.2401 at epoch 485 | 48.9 min
+  epoch  490 | loss 0.0066 | validation recall@20 0.3875  ndcg@20 0.2402 | best ndcg@20 0.2402 at epoch 490 | 49.4 min
+  epoch  495 | loss 0.0065 | validation recall@20 0.3870  ndcg@20 0.2407 | best ndcg@20 0.2407 at epoch 495 | 49.9 min
+  epoch  500 | loss 0.0066 | validation recall@20 0.3872  ndcg@20 0.2404 | best ndcg@20 0.2407 at epoch 495 | 50.4 min
+  epoch  505 | loss 0.0066 | validation recall@20 0.3871  ndcg@20 0.2405 | best ndcg@20 0.2407 at epoch 495 | 50.9 min
+  epoch  510 | loss 0.0063 | validation recall@20 0.3883  ndcg@20 0.2411 | best ndcg@20 0.2411 at epoch 510 | 51.4 min
+  epoch  515 | loss 0.0066 | validation recall@20 0.3876  ndcg@20 0.2405 | best ndcg@20 0.2411 at epoch 510 | 51.9 min
+  epoch  520 | loss 0.0067 | validation recall@20 0.3886  ndcg@20 0.2408 | best ndcg@20 0.2411 at epoch 510 | 52.4 min
+  epoch  525 | loss 0.0067 | validation recall@20 0.3884  ndcg@20 0.2411 | best ndcg@20 0.2411 at epoch 525 | 52.9 min
+  epoch  530 | loss 0.0065 | validation recall@20 0.3881  ndcg@20 0.2410 | best ndcg@20 0.2411 at epoch 525 | 53.4 min
+  epoch  535 | loss 0.0064 | validation recall@20 0.3881  ndcg@20 0.2407 | best ndcg@20 0.2411 at epoch 525 | 53.9 min
+  epoch  540 | loss 0.0066 | validation recall@20 0.3883  ndcg@20 0.2413 | best ndcg@20 0.2413 at epoch 540 | 54.4 min
+  epoch  545 | loss 0.0062 | validation recall@20 0.3892  ndcg@20 0.2415 | best ndcg@20 0.2415 at epoch 545 | 54.9 min
+  epoch  550 | loss 0.0064 | validation recall@20 0.3902  ndcg@20 0.2419 | best ndcg@20 0.2419 at epoch 550 | 55.4 min
+  epoch  555 | loss 0.0066 | validation recall@20 0.3892  ndcg@20 0.2416 | best ndcg@20 0.2419 at epoch 550 | 55.9 min
+  epoch  560 | loss 0.0066 | validation recall@20 0.3900  ndcg@20 0.2419 | best ndcg@20 0.2419 at epoch 550 | 56.4 min
+  epoch  565 | loss 0.0063 | validation recall@20 0.3895  ndcg@20 0.2414 | best ndcg@20 0.2419 at epoch 550 | 56.9 min
+  epoch  570 | loss 0.0065 | validation recall@20 0.3899  ndcg@20 0.2416 | best ndcg@20 0.2419 at epoch 550 | 57.4 min
+  epoch  575 | loss 0.0065 | validation recall@20 0.3908  ndcg@20 0.2424 | best ndcg@20 0.2424 at epoch 575 | 57.9 min
+  epoch  580 | loss 0.0062 | validation recall@20 0.3912  ndcg@20 0.2421 | best ndcg@20 0.2424 at epoch 575 | 58.4 min
+  epoch  585 | loss 0.0065 | validation recall@20 0.3913  ndcg@20 0.2420 | best ndcg@20 0.2424 at epoch 575 | 58.9 min
+  epoch  590 | loss 0.0065 | validation recall@20 0.3905  ndcg@20 0.2421 | best ndcg@20 0.2424 at epoch 575 | 59.4 min
+  epoch  595 | loss 0.0065 | validation recall@20 0.3898  ndcg@20 0.2419 | best ndcg@20 0.2424 at epoch 575 | 60.0 min
+  epoch  600 | loss 0.0064 | validation recall@20 0.3901  ndcg@20 0.2419 | best ndcg@20 0.2424 at epoch 575 | 60.5 min
+  epoch  605 | loss 0.0063 | validation recall@20 0.3905  ndcg@20 0.2423 | best ndcg@20 0.2424 at epoch 575 | 61.0 min
+  epoch  610 | loss 0.0064 | validation recall@20 0.3894  ndcg@20 0.2414 | best ndcg@20 0.2424 at epoch 575 | 61.5 min
+  epoch  615 | loss 0.0064 | validation recall@20 0.3917  ndcg@20 0.2423 | best ndcg@20 0.2424 at epoch 575 | 62.0 min
+  epoch  620 | loss 0.0064 | validation recall@20 0.3914  ndcg@20 0.2421 | best ndcg@20 0.2424 at epoch 575 | 62.5 min
+  epoch  625 | loss 0.0064 | validation recall@20 0.3903  ndcg@20 0.2420 | best ndcg@20 0.2424 at epoch 575 | 63.0 min
+  stopped: validation ndcg@20 has not increased for 50 epochs
+  best epoch 575 | validation recall@20 0.3908 ndcg@20 0.2424 | test recall@20 0.3947 ndcg@20 0.2455
+
+rank   lambda layers  epoch | validation          | test               
+                            | recall@20   ndcg@20 | recall@20   ndcg@20
+   1   0.0001      3    575 |    0.3908    0.2424 |    0.3947    0.2455
+1 of 20 combinations finished (ranked by validation ndcg@20, best 10 shown).
+best so far: lambda=0.0001 layers=3 | validation ndcg@20 0.2424
+
+=== 2 of 20: lambda=1e-06 layers=1 | about 20.0 hours left at 1.1 hours per combination ===
+  epoch 1 took 2.5 s (592 batches)
+  epoch    5 | loss 0.0559 | validation recall@20 0.2424  ndcg@20 0.1407 | best ndcg@20 0.1407 at epoch 5 | 0.2 min
+  epoch   10 | loss 0.0493 | validation recall@20 0.2489  ndcg@20 0.1471 | best ndcg@20 0.1471 at epoch 10 | 0.4 min
+  epoch   15 | loss 0.0428 | validation recall@20 0.2572  ndcg@20 0.1544 | best ndcg@20 0.1544 at epoch 15 | 0.6 min
+  epoch   20 | loss 0.0367 | validation recall@20 0.2670  ndcg@20 0.1612 | best ndcg@20 0.1612 at epoch 20 | 0.9 min
+  epoch   25 | loss 0.0305 | validation recall@20 0.2767  ndcg@20 0.1678 | best ndcg@20 0.1678 at epoch 25 | 1.1 min
+  epoch   30 | loss 0.0259 | validation recall@20 0.2855  ndcg@20 0.1740 | best ndcg@20 0.1740 at epoch 30 | 1.3 min
+  epoch   35 | loss 0.0222 | validation recall@20 0.2961  ndcg@20 0.1800 | best ndcg@20 0.1800 at epoch 35 | 1.5 min
+  epoch   40 | loss 0.0186 | validation recall@20 0.3059  ndcg@20 0.1854 | best ndcg@20 0.1854 at epoch 40 | 1.7 min
+  epoch   45 | loss 0.0165 | validation recall@20 0.3121  ndcg@20 0.1893 | best ndcg@20 0.1893 at epoch 45 | 1.9 min
+  epoch   50 | loss 0.0140 | validation recall@20 0.3177  ndcg@20 0.1935 | best ndcg@20 0.1935 at epoch 50 | 2.2 min
+  epoch   55 | loss 0.0127 | validation recall@20 0.3215  ndcg@20 0.1962 | best ndcg@20 0.1962 at epoch 55 | 2.4 min
+  epoch   60 | loss 0.0114 | validation recall@20 0.3273  ndcg@20 0.1995 | best ndcg@20 0.1995 at epoch 60 | 2.6 min
+  epoch   65 | loss 0.0101 | validation recall@20 0.3314  ndcg@20 0.2025 | best ndcg@20 0.2025 at epoch 65 | 2.8 min
+  epoch   70 | loss 0.0092 | validation recall@20 0.3342  ndcg@20 0.2046 | best ndcg@20 0.2046 at epoch 70 | 3.0 min
+  epoch   75 | loss 0.0089 | validation recall@20 0.3382  ndcg@20 0.2073 | best ndcg@20 0.2073 at epoch 75 | 3.2 min
+  epoch   80 | loss 0.0078 | validation recall@20 0.3416  ndcg@20 0.2092 | best ndcg@20 0.2092 at epoch 80 | 3.4 min
+  epoch   85 | loss 0.0070 | validation recall@20 0.3440  ndcg@20 0.2119 | best ndcg@20 0.2119 at epoch 85 | 3.6 min
+  epoch   90 | loss 0.0067 | validation recall@20 0.3458  ndcg@20 0.2126 | best ndcg@20 0.2126 at epoch 90 | 3.9 min
+  epoch   95 | loss 0.0062 | validation recall@20 0.3462  ndcg@20 0.2139 | best ndcg@20 0.2139 at epoch 95 | 4.1 min
+  epoch  100 | loss 0.0057 | validation recall@20 0.3477  ndcg@20 0.2152 | best ndcg@20 0.2152 at epoch 100 | 4.3 min
+  epoch  105 | loss 0.0057 | validation recall@20 0.3487  ndcg@20 0.2162 | best ndcg@20 0.2162 at epoch 105 | 4.5 min
+  epoch  110 | loss 0.0054 | validation recall@20 0.3492  ndcg@20 0.2157 | best ndcg@20 0.2162 at epoch 105 | 4.7 min
+  epoch  115 | loss 0.0047 | validation recall@20 0.3488  ndcg@20 0.2160 | best ndcg@20 0.2162 at epoch 105 | 4.9 min
+  epoch  120 | loss 0.0045 | validation recall@20 0.3499  ndcg@20 0.2160 | best ndcg@20 0.2162 at epoch 105 | 5.1 min
+  epoch  125 | loss 0.0043 | validation recall@20 0.3489  ndcg@20 0.2161 | best ndcg@20 0.2162 at epoch 105 | 5.3 min
+  epoch  130 | loss 0.0041 | validation recall@20 0.3490  ndcg@20 0.2158 | best ndcg@20 0.2162 at epoch 105 | 5.6 min
+  epoch  135 | loss 0.0038 | validation recall@20 0.3483  ndcg@20 0.2161 | best ndcg@20 0.2162 at epoch 105 | 5.8 min
+  epoch  140 | loss 0.0036 | validation recall@20 0.3467  ndcg@20 0.2144 | best ndcg@20 0.2162 at epoch 105 | 6.0 min
+  epoch  145 | loss 0.0037 | validation recall@20 0.3456  ndcg@20 0.2139 | best ndcg@20 0.2162 at epoch 105 | 6.2 min
+  epoch  150 | loss 0.0034 | validation recall@20 0.3440  ndcg@20 0.2133 | best ndcg@20 0.2162 at epoch 105 | 6.4 min
+  epoch  155 | loss 0.0032 | validation recall@20 0.3433  ndcg@20 0.2128 | best ndcg@20 0.2162 at epoch 105 | 6.6 min
+  stopped: validation ndcg@20 has not increased for 50 epochs
+  best epoch 105 | validation recall@20 0.3487 ndcg@20 0.2162 | test recall@20 0.3551 ndcg@20 0.2184
+
+rank   lambda layers  epoch | validation          | test               
+                            | recall@20   ndcg@20 | recall@20   ndcg@20
+   1   0.0001      3    575 |    0.3908    0.2424 |    0.3947    0.2455
+   2    1e-06      1    105 |    0.3487    0.2162 |    0.3551    0.2184
+2 of 20 combinations finished (ranked by validation ndcg@20, best 10 shown).
+best so far: lambda=0.0001 layers=3 | validation ndcg@20 0.2424
+
+=== 3 of 20: lambda=1e-06 layers=2 | about 10.4 hours left at 0.6 hours per combination ===
+  epoch 1 took 4.3 s (592 batches)
+  epoch    5 | loss 0.0567 | validation recall@20 0.2391  ndcg@20 0.1376 | best ndcg@20 0.1376 at epoch 5 | 0.4 min
+  epoch   10 | loss 0.0516 | validation recall@20 0.2396  ndcg@20 0.1383 | best ndcg@20 0.1383 at epoch 10 | 0.7 min
+  epoch   15 | loss 0.0472 | validation recall@20 0.2390  ndcg@20 0.1380 | best ndcg@20 0.1383 at epoch 10 | 1.1 min
+  epoch   20 | loss 0.0427 | validation recall@20 0.2397  ndcg@20 0.1387 | best ndcg@20 0.1387 at epoch 20 | 1.4 min
+  epoch   25 | loss 0.0355 | validation recall@20 0.2502  ndcg@20 0.1489 | best ndcg@20 0.1489 at epoch 25 | 1.8 min
+  epoch   30 | loss 0.0285 | validation recall@20 0.2789  ndcg@20 0.1677 | best ndcg@20 0.1677 at epoch 30 | 2.2 min
+  epoch   35 | loss 0.0240 | validation recall@20 0.2914  ndcg@20 0.1757 | best ndcg@20 0.1757 at epoch 35 | 2.5 min
+  epoch   40 | loss 0.0206 | validation recall@20 0.3002  ndcg@20 0.1809 | best ndcg@20 0.1809 at epoch 40 | 2.9 min
+  epoch   45 | loss 0.0184 | validation recall@20 0.3085  ndcg@20 0.1863 | best ndcg@20 0.1863 at epoch 45 | 3.2 min
+  epoch   50 | loss 0.0160 | validation recall@20 0.3171  ndcg@20 0.1921 | best ndcg@20 0.1921 at epoch 50 | 3.6 min
+  epoch   55 | loss 0.0147 | validation recall@20 0.3211  ndcg@20 0.1952 | best ndcg@20 0.1952 at epoch 55 | 3.9 min
+  epoch   60 | loss 0.0134 | validation recall@20 0.3248  ndcg@20 0.1973 | best ndcg@20 0.1973 at epoch 60 | 4.3 min
+  epoch   65 | loss 0.0122 | validation recall@20 0.3289  ndcg@20 0.1999 | best ndcg@20 0.1999 at epoch 65 | 4.7 min
+  epoch   70 | loss 0.0113 | validation recall@20 0.3305  ndcg@20 0.2014 | best ndcg@20 0.2014 at epoch 70 | 5.0 min
+  epoch   75 | loss 0.0110 | validation recall@20 0.3332  ndcg@20 0.2029 | best ndcg@20 0.2029 at epoch 75 | 5.4 min
+  epoch   80 | loss 0.0102 | validation recall@20 0.3358  ndcg@20 0.2049 | best ndcg@20 0.2049 at epoch 80 | 5.7 min
+  epoch   85 | loss 0.0095 | validation recall@20 0.3378  ndcg@20 0.2067 | best ndcg@20 0.2067 at epoch 85 | 6.1 min
+  epoch   90 | loss 0.0090 | validation recall@20 0.3378  ndcg@20 0.2067 | best ndcg@20 0.2067 at epoch 85 | 6.5 min
+  epoch   95 | loss 0.0087 | validation recall@20 0.3407  ndcg@20 0.2087 | best ndcg@20 0.2087 at epoch 95 | 6.8 min
+  epoch  100 | loss 0.0082 | validation recall@20 0.3421  ndcg@20 0.2100 | best ndcg@20 0.2100 at epoch 100 | 7.2 min
+  epoch  105 | loss 0.0082 | validation recall@20 0.3449  ndcg@20 0.2118 | best ndcg@20 0.2118 at epoch 105 | 7.5 min
+  epoch  110 | loss 0.0077 | validation recall@20 0.3450  ndcg@20 0.2132 | best ndcg@20 0.2132 at epoch 110 | 7.9 min
+  epoch  115 | loss 0.0071 | validation recall@20 0.3477  ndcg@20 0.2141 | best ndcg@20 0.2141 at epoch 115 | 8.2 min
+  epoch  120 | loss 0.0068 | validation recall@20 0.3493  ndcg@20 0.2158 | best ndcg@20 0.2158 at epoch 120 | 8.6 min
+  epoch  125 | loss 0.0067 | validation recall@20 0.3509  ndcg@20 0.2176 | best ndcg@20 0.2176 at epoch 125 | 9.0 min
+  epoch  130 | loss 0.0063 | validation recall@20 0.3526  ndcg@20 0.2183 | best ndcg@20 0.2183 at epoch 130 | 9.3 min
+  epoch  135 | loss 0.0059 | validation recall@20 0.3553  ndcg@20 0.2208 | best ndcg@20 0.2208 at epoch 135 | 9.7 min
+  epoch  140 | loss 0.0057 | validation recall@20 0.3552  ndcg@20 0.2204 | best ndcg@20 0.2208 at epoch 135 | 10.0 min
+  epoch  145 | loss 0.0058 | validation recall@20 0.3568  ndcg@20 0.2215 | best ndcg@20 0.2215 at epoch 145 | 10.4 min
+  epoch  150 | loss 0.0055 | validation recall@20 0.3567  ndcg@20 0.2223 | best ndcg@20 0.2223 at epoch 150 | 10.8 min
+  epoch  155 | loss 0.0053 | validation recall@20 0.3584  ndcg@20 0.2231 | best ndcg@20 0.2231 at epoch 155 | 11.1 min
+  epoch  160 | loss 0.0050 | validation recall@20 0.3596  ndcg@20 0.2241 | best ndcg@20 0.2241 at epoch 160 | 11.5 min
+  epoch  165 | loss 0.0048 | validation recall@20 0.3588  ndcg@20 0.2242 | best ndcg@20 0.2242 at epoch 165 | 11.8 min
+  epoch  170 | loss 0.0046 | validation recall@20 0.3598  ndcg@20 0.2253 | best ndcg@20 0.2253 at epoch 170 | 12.2 min
+  epoch  175 | loss 0.0043 | validation recall@20 0.3621  ndcg@20 0.2262 | best ndcg@20 0.2262 at epoch 175 | 12.6 min
+  epoch  180 | loss 0.0042 | validation recall@20 0.3613  ndcg@20 0.2262 | best ndcg@20 0.2262 at epoch 180 | 12.9 min
+  epoch  185 | loss 0.0041 | validation recall@20 0.3626  ndcg@20 0.2271 | best ndcg@20 0.2271 at epoch 185 | 13.3 min
+  epoch  190 | loss 0.0039 | validation recall@20 0.3628  ndcg@20 0.2275 | best ndcg@20 0.2275 at epoch 190 | 13.7 min
+  epoch  195 | loss 0.0038 | validation recall@20 0.3632  ndcg@20 0.2287 | best ndcg@20 0.2287 at epoch 195 | 14.0 min
+  epoch  200 | loss 0.0038 | validation recall@20 0.3620  ndcg@20 0.2279 | best ndcg@20 0.2287 at epoch 195 | 14.4 min
+  epoch  205 | loss 0.0039 | validation recall@20 0.3614  ndcg@20 0.2265 | best ndcg@20 0.2287 at epoch 195 | 14.8 min
+  epoch  210 | loss 0.0037 | validation recall@20 0.3656  ndcg@20 0.2292 | best ndcg@20 0.2292 at epoch 210 | 15.2 min
+  epoch  215 | loss 0.0033 | validation recall@20 0.3644  ndcg@20 0.2283 | best ndcg@20 0.2292 at epoch 210 | 15.5 min
+  epoch  220 | loss 0.0034 | validation recall@20 0.3648  ndcg@20 0.2283 | best ndcg@20 0.2292 at epoch 210 | 15.9 min
+  epoch  225 | loss 0.0031 | validation recall@20 0.3606  ndcg@20 0.2260 | best ndcg@20 0.2292 at epoch 210 | 16.3 min
+  epoch  230 | loss 0.0031 | validation recall@20 0.3630  ndcg@20 0.2274 | best ndcg@20 0.2292 at epoch 210 | 16.6 min
+
+[4/4] Grid search: 3 combinations, device cuda:0 (NVIDIA GeForce RTX 5070 Ti), started 2026-11-29 15:28
+      To stop, close this window. Start it again to continue.
+      Search: focused | lambda [1e-05, 0.0001, 0.001] | layers [3]
+1 combinations were already finished and are skipped.
+
+=== 2 of 3: lambda=1e-05 layers=3 | about 2.1 hours left at 1.1 hours per combination ===
+  epoch 1 took 6.2 s (592 batches)
+  epoch    5 | loss 0.0615 | validation recall@20 0.2388  ndcg@20 0.1383 | best ndcg@20 0.1383 at epoch 5 | 0.5 min
+  epoch   10 | loss 0.0568 | validation recall@20 0.2391  ndcg@20 0.1385 | best ndcg@20 0.1385 at epoch 10 | 1.0 min
+  epoch   15 | loss 0.0526 | validation recall@20 0.2393  ndcg@20 0.1387 | best ndcg@20 0.1387 at epoch 15 | 1.6 min
+  epoch   20 | loss 0.0484 | validation recall@20 0.2401  ndcg@20 0.1388 | best ndcg@20 0.1388 at epoch 20 | 2.1 min
+  epoch   25 | loss 0.0410 | validation recall@20 0.2478  ndcg@20 0.1467 | best ndcg@20 0.1467 at epoch 25 | 2.6 min
+  epoch   30 | loss 0.0331 | validation recall@20 0.2733  ndcg@20 0.1656 | best ndcg@20 0.1656 at epoch 30 | 3.1 min
+  epoch   35 | loss 0.0284 | validation recall@20 0.2840  ndcg@20 0.1724 | best ndcg@20 0.1724 at epoch 35 | 3.6 min
+  epoch   40 | loss 0.0248 | validation recall@20 0.2906  ndcg@20 0.1761 | best ndcg@20 0.1761 at epoch 40 | 4.1 min
+  epoch   45 | loss 0.0225 | validation recall@20 0.2963  ndcg@20 0.1789 | best ndcg@20 0.1789 at epoch 45 | 4.7 min
+  epoch   50 | loss 0.0200 | validation recall@20 0.3012  ndcg@20 0.1824 | best ndcg@20 0.1824 at epoch 50 | 5.2 min
+  epoch   55 | loss 0.0186 | validation recall@20 0.3061  ndcg@20 0.1855 | best ndcg@20 0.1855 at epoch 55 | 5.7 min
+  epoch   60 | loss 0.0173 | validation recall@20 0.3107  ndcg@20 0.1885 | best ndcg@20 0.1885 at epoch 60 | 6.2 min
+  epoch   65 | loss 0.0157 | validation recall@20 0.3149  ndcg@20 0.1904 | best ndcg@20 0.1904 at epoch 65 | 6.7 min
+  epoch   70 | loss 0.0147 | validation recall@20 0.3174  ndcg@20 0.1924 | best ndcg@20 0.1924 at epoch 70 | 7.3 min
+  epoch   75 | loss 0.0144 | validation recall@20 0.3202  ndcg@20 0.1946 | best ndcg@20 0.1946 at epoch 75 | 7.8 min
+  epoch   80 | loss 0.0134 | validation recall@20 0.3230  ndcg@20 0.1961 | best ndcg@20 0.1961 at epoch 80 | 8.3 min
+  epoch   85 | loss 0.0125 | validation recall@20 0.3256  ndcg@20 0.1982 | best ndcg@20 0.1982 at epoch 85 | 8.8 min
+  epoch   90 | loss 0.0120 | validation recall@20 0.3283  ndcg@20 0.1994 | best ndcg@20 0.1994 at epoch 90 | 9.3 min
+  epoch   95 | loss 0.0117 | validation recall@20 0.3322  ndcg@20 0.2017 | best ndcg@20 0.2017 at epoch 95 | 9.9 min
+  epoch  100 | loss 0.0110 | validation recall@20 0.3342  ndcg@20 0.2031 | best ndcg@20 0.2031 at epoch 100 | 10.4 min
+  epoch  105 | loss 0.0110 | validation recall@20 0.3359  ndcg@20 0.2046 | best ndcg@20 0.2046 at epoch 105 | 10.9 min
+  epoch  110 | loss 0.0106 | validation recall@20 0.3365  ndcg@20 0.2058 | best ndcg@20 0.2058 at epoch 110 | 11.4 min
+  epoch  115 | loss 0.0098 | validation recall@20 0.3386  ndcg@20 0.2071 | best ndcg@20 0.2071 at epoch 115 | 11.9 min
+  epoch  120 | loss 0.0095 | validation recall@20 0.3414  ndcg@20 0.2085 | best ndcg@20 0.2085 at epoch 120 | 12.5 min
+  epoch  125 | loss 0.0093 | validation recall@20 0.3424  ndcg@20 0.2096 | best ndcg@20 0.2096 at epoch 125 | 13.0 min
+  epoch  130 | loss 0.0088 | validation recall@20 0.3435  ndcg@20 0.2104 | best ndcg@20 0.2104 at epoch 130 | 13.5 min
+  epoch  135 | loss 0.0084 | validation recall@20 0.3455  ndcg@20 0.2121 | best ndcg@20 0.2121 at epoch 135 | 14.0 min
+  epoch  140 | loss 0.0083 | validation recall@20 0.3468  ndcg@20 0.2133 | best ndcg@20 0.2133 at epoch 140 | 14.6 min
+  epoch  145 | loss 0.0083 | validation recall@20 0.3476  ndcg@20 0.2140 | best ndcg@20 0.2140 at epoch 145 | 15.1 min
+  epoch  150 | loss 0.0080 | validation recall@20 0.3488  ndcg@20 0.2153 | best ndcg@20 0.2153 at epoch 150 | 15.6 min
+  epoch  155 | loss 0.0077 | validation recall@20 0.3502  ndcg@20 0.2164 | best ndcg@20 0.2164 at epoch 155 | 16.1 min
+  epoch  160 | loss 0.0075 | validation recall@20 0.3527  ndcg@20 0.2180 | best ndcg@20 0.2180 at epoch 160 | 16.6 min
+  epoch  165 | loss 0.0073 | validation recall@20 0.3540  ndcg@20 0.2186 | best ndcg@20 0.2186 at epoch 165 | 17.1 min
+  epoch  170 | loss 0.0070 | validation recall@20 0.3553  ndcg@20 0.2198 | best ndcg@20 0.2198 at epoch 170 | 17.6 min
+
+[4/4] Grid search: 3 combinations, device cuda:0 (NVIDIA GeForce RTX 5070 Ti), started 2026-11-29 15:47
+      To stop, close this window. Start it again to continue.
+      Search: focused | lambda [1e-05, 0.0001, 0.001] | layers [3]
+1 combinations were already finished and are skipped.
+
+=== 2 of 3: lambda=1e-05 layers=3 | about 2.1 hours left at 1.1 hours per combination ===
+  epoch 1 took 6.3 s (592 batches)
+  epoch    5 | loss 0.0615 | validation recall@20 0.2388  ndcg@20 0.1383 | best ndcg@20 0.1383 at epoch 5 | 0.5 min
+  epoch   10 | loss 0.0568 | validation recall@20 0.2391  ndcg@20 0.1385 | best ndcg@20 0.1385 at epoch 10 | 1.0 min
+  epoch   15 | loss 0.0526 | validation recall@20 0.2393  ndcg@20 0.1387 | best ndcg@20 0.1387 at epoch 15 | 1.6 min
+  epoch   20 | loss 0.0484 | validation recall@20 0.2401  ndcg@20 0.1388 | best ndcg@20 0.1388 at epoch 20 | 2.1 min
+  epoch   25 | loss 0.0410 | validation recall@20 0.2478  ndcg@20 0.1467 | best ndcg@20 0.1467 at epoch 25 | 2.6 min
+  epoch   30 | loss 0.0331 | validation recall@20 0.2733  ndcg@20 0.1656 | best ndcg@20 0.1656 at epoch 30 | 3.1 min
+  epoch   35 | loss 0.0284 | validation recall@20 0.2840  ndcg@20 0.1724 | best ndcg@20 0.1724 at epoch 35 | 3.7 min
+  epoch   40 | loss 0.0248 | validation recall@20 0.2906  ndcg@20 0.1761 | best ndcg@20 0.1761 at epoch 40 | 4.2 min
+  epoch   45 | loss 0.0225 | validation recall@20 0.2963  ndcg@20 0.1789 | best ndcg@20 0.1789 at epoch 45 | 4.7 min
+  epoch   50 | loss 0.0200 | validation recall@20 0.3012  ndcg@20 0.1824 | best ndcg@20 0.1824 at epoch 50 | 5.2 min
+  epoch   55 | loss 0.0186 | validation recall@20 0.3061  ndcg@20 0.1855 | best ndcg@20 0.1855 at epoch 55 | 5.8 min
+  epoch   60 | loss 0.0173 | validation recall@20 0.3107  ndcg@20 0.1885 | best ndcg@20 0.1885 at epoch 60 | 6.3 min
+
+[4/4] Grid search: 3 combinations, device cuda:0 (NVIDIA GeForce RTX 5070 Ti), started 2026-11-29 16:08
+      To stop, close this window. Start it again to continue.
+      Search: focused | lambda [1e-05, 0.0001, 0.001] | layers [3]
+1 combinations were already finished and are skipped.
+
+=== 2 of 3: lambda=1e-05 layers=3 | about 2.1 hours left at 1.1 hours per combination ===
+  epoch 1 took 6.2 s (592 batches)
+  epoch    5 | loss 0.0615 | validation recall@20 0.2388  ndcg@20 0.1383 | best ndcg@20 0.1383 at epoch 5 | 0.5 min
+  epoch   10 | loss 0.0568 | validation recall@20 0.2391  ndcg@20 0.1385 | best ndcg@20 0.1385 at epoch 10 | 1.1 min
+  epoch   15 | loss 0.0526 | validation recall@20 0.2393  ndcg@20 0.1387 | best ndcg@20 0.1387 at epoch 15 | 1.6 min
+  epoch   20 | loss 0.0484 | validation recall@20 0.2401  ndcg@20 0.1388 | best ndcg@20 0.1388 at epoch 20 | 2.1 min
+  epoch   25 | loss 0.0410 | validation recall@20 0.2478  ndcg@20 0.1467 | best ndcg@20 0.1467 at epoch 25 | 2.6 min
+  epoch   30 | loss 0.0331 | validation recall@20 0.2733  ndcg@20 0.1656 | best ndcg@20 0.1656 at epoch 30 | 3.1 min
+  epoch   35 | loss 0.0284 | validation recall@20 0.2840  ndcg@20 0.1724 | best ndcg@20 0.1724 at epoch 35 | 3.7 min
+  epoch   40 | loss 0.0248 | validation recall@20 0.2906  ndcg@20 0.1761 | best ndcg@20 0.1761 at epoch 40 | 4.2 min
+  epoch   45 | loss 0.0225 | validation recall@20 0.2963  ndcg@20 0.1789 | best ndcg@20 0.1789 at epoch 45 | 4.7 min
+  epoch   50 | loss 0.0200 | validation recall@20 0.3012  ndcg@20 0.1824 | best ndcg@20 0.1824 at epoch 50 | 5.2 min
+  epoch   55 | loss 0.0186 | validation recall@20 0.3061  ndcg@20 0.1855 | best ndcg@20 0.1855 at epoch 55 | 5.7 min
+  epoch   60 | loss 0.0173 | validation recall@20 0.3107  ndcg@20 0.1885 | best ndcg@20 0.1885 at epoch 60 | 6.2 min
+  epoch   65 | loss 0.0157 | validation recall@20 0.3149  ndcg@20 0.1904 | best ndcg@20 0.1904 at epoch 65 | 6.7 min
+  epoch   70 | loss 0.0147 | validation recall@20 0.3174  ndcg@20 0.1924 | best ndcg@20 0.1924 at epoch 70 | 7.2 min
+  epoch   75 | loss 0.0144 | validation recall@20 0.3202  ndcg@20 0.1946 | best ndcg@20 0.1946 at epoch 75 | 7.7 min
+  epoch   80 | loss 0.0134 | validation recall@20 0.3230  ndcg@20 0.1961 | best ndcg@20 0.1961 at epoch 80 | 8.3 min
+  epoch   85 | loss 0.0125 | validation recall@20 0.3256  ndcg@20 0.1982 | best ndcg@20 0.1982 at epoch 85 | 8.8 min
+  epoch   90 | loss 0.0120 | validation recall@20 0.3283  ndcg@20 0.1994 | best ndcg@20 0.1994 at epoch 90 | 9.3 min
+  epoch   95 | loss 0.0117 | validation recall@20 0.3322  ndcg@20 0.2017 | best ndcg@20 0.2017 at epoch 95 | 9.8 min
+  epoch  100 | loss 0.0110 | validation recall@20 0.3342  ndcg@20 0.2031 | best ndcg@20 0.2031 at epoch 100 | 10.3 min
+  epoch  105 | loss 0.0110 | validation recall@20 0.3359  ndcg@20 0.2046 | best ndcg@20 0.2046 at epoch 105 | 10.8 min
+  epoch  110 | loss 0.0106 | validation recall@20 0.3365  ndcg@20 0.2058 | best ndcg@20 0.2058 at epoch 110 | 11.3 min
+  epoch  115 | loss 0.0098 | validation recall@20 0.3386  ndcg@20 0.2071 | best ndcg@20 0.2071 at epoch 115 | 11.8 min
+  epoch  120 | loss 0.0095 | validation recall@20 0.3414  ndcg@20 0.2085 | best ndcg@20 0.2085 at epoch 120 | 12.3 min
+  epoch  125 | loss 0.0093 | validation recall@20 0.3424  ndcg@20 0.2096 | best ndcg@20 0.2096 at epoch 125 | 12.8 min
+  epoch  130 | loss 0.0088 | validation recall@20 0.3435  ndcg@20 0.2104 | best ndcg@20 0.2104 at epoch 130 | 13.4 min
+  epoch  135 | loss 0.0084 | validation recall@20 0.3455  ndcg@20 0.2121 | best ndcg@20 0.2121 at epoch 135 | 13.9 min
+  epoch  140 | loss 0.0083 | validation recall@20 0.3468  ndcg@20 0.2133 | best ndcg@20 0.2133 at epoch 140 | 14.4 min
+  epoch  145 | loss 0.0083 | validation recall@20 0.3476  ndcg@20 0.2140 | best ndcg@20 0.2140 at epoch 145 | 14.9 min
+  epoch  150 | loss 0.0080 | validation recall@20 0.3488  ndcg@20 0.2153 | best ndcg@20 0.2153 at epoch 150 | 15.4 min
+  epoch  155 | loss 0.0077 | validation recall@20 0.3502  ndcg@20 0.2164 | best ndcg@20 0.2164 at epoch 155 | 15.9 min
+  epoch  160 | loss 0.0075 | validation recall@20 0.3527  ndcg@20 0.2180 | best ndcg@20 0.2180 at epoch 160 | 16.5 min
+  epoch  165 | loss 0.0073 | validation recall@20 0.3540  ndcg@20 0.2186 | best ndcg@20 0.2186 at epoch 165 | 17.0 min
+  epoch  170 | loss 0.0070 | validation recall@20 0.3553  ndcg@20 0.2198 | best ndcg@20 0.2198 at epoch 170 | 17.5 min
+  epoch  175 | loss 0.0065 | validation recall@20 0.3579  ndcg@20 0.2215 | best ndcg@20 0.2215 at epoch 175 | 18.0 min
+  epoch  180 | loss 0.0065 | validation recall@20 0.3583  ndcg@20 0.2218 | best ndcg@20 0.2218 at epoch 180 | 18.5 min
+  epoch  185 | loss 0.0063 | validation recall@20 0.3575  ndcg@20 0.2218 | best ndcg@20 0.2218 at epoch 180 | 19.1 min
+  epoch  190 | loss 0.0063 | validation recall@20 0.3585  ndcg@20 0.2227 | best ndcg@20 0.2227 at epoch 190 | 19.6 min
+  epoch  195 | loss 0.0059 | validation recall@20 0.3595  ndcg@20 0.2237 | best ndcg@20 0.2237 at epoch 195 | 20.1 min
+  epoch  200 | loss 0.0060 | validation recall@20 0.3605  ndcg@20 0.2245 | best ndcg@20 0.2245 at epoch 200 | 20.6 min
+  epoch  205 | loss 0.0061 | validation recall@20 0.3617  ndcg@20 0.2250 | best ndcg@20 0.2250 at epoch 205 | 21.1 min
+  epoch  210 | loss 0.0058 | validation recall@20 0.3633  ndcg@20 0.2261 | best ndcg@20 0.2261 at epoch 210 | 21.7 min
+  epoch  215 | loss 0.0054 | validation recall@20 0.3645  ndcg@20 0.2269 | best ndcg@20 0.2269 at epoch 215 | 22.2 min
+  epoch  220 | loss 0.0054 | validation recall@20 0.3645  ndcg@20 0.2273 | best ndcg@20 0.2273 at epoch 220 | 22.7 min
+  epoch  225 | loss 0.0052 | validation recall@20 0.3647  ndcg@20 0.2274 | best ndcg@20 0.2274 at epoch 225 | 23.2 min
+  epoch  230 | loss 0.0052 | validation recall@20 0.3666  ndcg@20 0.2285 | best ndcg@20 0.2285 at epoch 230 | 23.7 min
+  epoch  235 | loss 0.0052 | validation recall@20 0.3674  ndcg@20 0.2293 | best ndcg@20 0.2293 at epoch 235 | 24.3 min
+  epoch  240 | loss 0.0051 | validation recall@20 0.3688  ndcg@20 0.2309 | best ndcg@20 0.2309 at epoch 240 | 24.8 min
+  epoch  245 | loss 0.0049 | validation recall@20 0.3676  ndcg@20 0.2301 | best ndcg@20 0.2309 at epoch 240 | 25.3 min
+  epoch  250 | loss 0.0048 | validation recall@20 0.3697  ndcg@20 0.2315 | best ndcg@20 0.2315 at epoch 250 | 25.8 min
+  epoch  255 | loss 0.0045 | validation recall@20 0.3703  ndcg@20 0.2316 | best ndcg@20 0.2316 at epoch 255 | 26.3 min
+  epoch  260 | loss 0.0044 | validation recall@20 0.3693  ndcg@20 0.2315 | best ndcg@20 0.2316 at epoch 255 | 26.9 min
+  epoch  265 | loss 0.0045 | validation recall@20 0.3710  ndcg@20 0.2325 | best ndcg@20 0.2325 at epoch 265 | 27.4 min
+  epoch  270 | loss 0.0045 | validation recall@20 0.3718  ndcg@20 0.2326 | best ndcg@20 0.2326 at epoch 270 | 27.9 min
+  epoch  275 | loss 0.0043 | validation recall@20 0.3724  ndcg@20 0.2331 | best ndcg@20 0.2331 at epoch 275 | 28.4 min
+  epoch  280 | loss 0.0044 | validation recall@20 0.3724  ndcg@20 0.2337 | best ndcg@20 0.2337 at epoch 280 | 28.9 min
+  epoch  285 | loss 0.0041 | validation recall@20 0.3721  ndcg@20 0.2333 | best ndcg@20 0.2337 at epoch 280 | 29.4 min
+  epoch  290 | loss 0.0041 | validation recall@20 0.3733  ndcg@20 0.2338 | best ndcg@20 0.2338 at epoch 290 | 29.9 min
+  epoch  295 | loss 0.0040 | validation recall@20 0.3731  ndcg@20 0.2334 | best ndcg@20 0.2338 at epoch 290 | 30.4 min
+  epoch  300 | loss 0.0040 | validation recall@20 0.3728  ndcg@20 0.2339 | best ndcg@20 0.2339 at epoch 300 | 30.9 min
+  epoch  305 | loss 0.0040 | validation recall@20 0.3727  ndcg@20 0.2340 | best ndcg@20 0.2340 at epoch 305 | 31.4 min
+  epoch  310 | loss 0.0037 | validation recall@20 0.3736  ndcg@20 0.2346 | best ndcg@20 0.2346 at epoch 310 | 31.9 min
+  epoch  315 | loss 0.0037 | validation recall@20 0.3745  ndcg@20 0.2350 | best ndcg@20 0.2350 at epoch 315 | 32.4 min
+  epoch  320 | loss 0.0035 | validation recall@20 0.3744  ndcg@20 0.2352 | best ndcg@20 0.2352 at epoch 320 | 32.9 min
+  epoch  325 | loss 0.0037 | validation recall@20 0.3733  ndcg@20 0.2345 | best ndcg@20 0.2352 at epoch 320 | 33.4 min
+  epoch  330 | loss 0.0035 | validation recall@20 0.3735  ndcg@20 0.2348 | best ndcg@20 0.2352 at epoch 320 | 33.9 min
+  epoch  335 | loss 0.0035 | validation recall@20 0.3743  ndcg@20 0.2354 | best ndcg@20 0.2354 at epoch 335 | 34.4 min
+  epoch  340 | loss 0.0034 | validation recall@20 0.3751  ndcg@20 0.2359 | best ndcg@20 0.2359 at epoch 340 | 34.9 min
+  epoch  345 | loss 0.0034 | validation recall@20 0.3753  ndcg@20 0.2366 | best ndcg@20 0.2366 at epoch 345 | 35.4 min
+  epoch  350 | loss 0.0033 | validation recall@20 0.3748  ndcg@20 0.2354 | best ndcg@20 0.2366 at epoch 345 | 35.9 min
+  epoch  355 | loss 0.0032 | validation recall@20 0.3755  ndcg@20 0.2355 | best ndcg@20 0.2366 at epoch 345 | 36.4 min
+  epoch  360 | loss 0.0034 | validation recall@20 0.3741  ndcg@20 0.2354 | best ndcg@20 0.2366 at epoch 345 | 36.9 min
+  epoch  365 | loss 0.0032 | validation recall@20 0.3743  ndcg@20 0.2356 | best ndcg@20 0.2366 at epoch 345 | 37.4 min
+  epoch  370 | loss 0.0032 | validation recall@20 0.3726  ndcg@20 0.2350 | best ndcg@20 0.2366 at epoch 345 | 37.9 min
+  epoch  375 | loss 0.0031 | validation recall@20 0.3751  ndcg@20 0.2367 | best ndcg@20 0.2367 at epoch 375 | 38.4 min
+  epoch  380 | loss 0.0030 | validation recall@20 0.3738  ndcg@20 0.2356 | best ndcg@20 0.2367 at epoch 375 | 38.9 min
+  epoch  385 | loss 0.0030 | validation recall@20 0.3743  ndcg@20 0.2361 | best ndcg@20 0.2367 at epoch 375 | 39.4 min
+  epoch  390 | loss 0.0029 | validation recall@20 0.3757  ndcg@20 0.2367 | best ndcg@20 0.2367 at epoch 390 | 40.0 min
+  epoch  395 | loss 0.0030 | validation recall@20 0.3752  ndcg@20 0.2362 | best ndcg@20 0.2367 at epoch 390 | 40.5 min
+  epoch  400 | loss 0.0029 | validation recall@20 0.3740  ndcg@20 0.2360 | best ndcg@20 0.2367 at epoch 390 | 41.0 min
+  epoch  405 | loss 0.0029 | validation recall@20 0.3737  ndcg@20 0.2357 | best ndcg@20 0.2367 at epoch 390 | 41.5 min
+  epoch  410 | loss 0.0030 | validation recall@20 0.3726  ndcg@20 0.2354 | best ndcg@20 0.2367 at epoch 390 | 42.0 min
+  epoch  415 | loss 0.0028 | validation recall@20 0.3729  ndcg@20 0.2353 | best ndcg@20 0.2367 at epoch 390 | 42.5 min
+  epoch  420 | loss 0.0028 | validation recall@20 0.3739  ndcg@20 0.2360 | best ndcg@20 0.2367 at epoch 390 | 43.0 min
+  epoch  425 | loss 0.0027 | validation recall@20 0.3743  ndcg@20 0.2360 | best ndcg@20 0.2367 at epoch 390 | 43.5 min
+  epoch  430 | loss 0.0026 | validation recall@20 0.3754  ndcg@20 0.2366 | best ndcg@20 0.2367 at epoch 390 | 44.0 min
+  epoch  435 | loss 0.0028 | validation recall@20 0.3757  ndcg@20 0.2371 | best ndcg@20 0.2371 at epoch 435 | 44.5 min
+  epoch  440 | loss 0.0026 | validation recall@20 0.3743  ndcg@20 0.2366 | best ndcg@20 0.2371 at epoch 435 | 45.0 min
+  epoch  445 | loss 0.0026 | validation recall@20 0.3744  ndcg@20 0.2367 | best ndcg@20 0.2371 at epoch 435 | 45.5 min
+  epoch  450 | loss 0.0025 | validation recall@20 0.3742  ndcg@20 0.2362 | best ndcg@20 0.2371 at epoch 435 | 46.0 min
+  epoch  455 | loss 0.0026 | validation recall@20 0.3753  ndcg@20 0.2370 | best ndcg@20 0.2371 at epoch 435 | 46.5 min
+  epoch  460 | loss 0.0026 | validation recall@20 0.3737  ndcg@20 0.2365 | best ndcg@20 0.2371 at epoch 435 | 47.0 min
+  epoch  465 | loss 0.0027 | validation recall@20 0.3722  ndcg@20 0.2353 | best ndcg@20 0.2371 at epoch 435 | 47.5 min
+  epoch  470 | loss 0.0024 | validation recall@20 0.3728  ndcg@20 0.2356 | best ndcg@20 0.2371 at epoch 435 | 48.0 min
+  epoch  475 | loss 0.0025 | validation recall@20 0.3731  ndcg@20 0.2359 | best ndcg@20 0.2371 at epoch 435 | 48.5 min
+  epoch  480 | loss 0.0023 | validation recall@20 0.3745  ndcg@20 0.2368 | best ndcg@20 0.2371 at epoch 435 | 49.0 min
+  epoch  485 | loss 0.0026 | validation recall@20 0.3727  ndcg@20 0.2355 | best ndcg@20 0.2371 at epoch 435 | 49.5 min
+  stopped: validation ndcg@20 has not increased for 50 epochs
+  best epoch 435 | validation recall@20 0.3757 ndcg@20 0.2371 | test recall@20 0.3785 ndcg@20 0.2402
+
+rank   lambda layers  epoch | validation          | test               
+                            | recall@20   ndcg@20 | recall@20   ndcg@20
+   1   0.0001      3    575 |    0.3908    0.2424 |    0.3947    0.2455
+   2    1e-05      3    435 |    0.3757    0.2371 |    0.3785    0.2402
+2 of 3 combinations finished (ranked by validation ndcg@20, best 10 shown).
+best so far: lambda=0.0001 layers=3 | validation ndcg@20 0.2424
+
+=== 3 of 3: lambda=0.001 layers=3 | about 0.9 hours left at 0.9 hours per combination ===
+  epoch 1 took 6.0 s (592 batches)
+  epoch    5 | loss 0.0658 | validation recall@20 0.2393  ndcg@20 0.1385 | best ndcg@20 0.1385 at epoch 5 | 0.5 min
+  epoch   10 | loss 0.0618 | validation recall@20 0.2386  ndcg@20 0.1385 | best ndcg@20 0.1385 at epoch 10 | 1.0 min
+  epoch   15 | loss 0.0589 | validation recall@20 0.2388  ndcg@20 0.1385 | best ndcg@20 0.1385 at epoch 10 | 1.5 min
+  epoch   20 | loss 0.0561 | validation recall@20 0.2400  ndcg@20 0.1388 | best ndcg@20 0.1388 at epoch 20 | 2.0 min
+  epoch   25 | loss 0.0506 | validation recall@20 0.2434  ndcg@20 0.1417 | best ndcg@20 0.1417 at epoch 25 | 2.5 min
+  epoch   30 | loss 0.0441 | validation recall@20 0.2583  ndcg@20 0.1565 | best ndcg@20 0.1565 at epoch 30 | 3.0 min
+  epoch   35 | loss 0.0396 | validation recall@20 0.2767  ndcg@20 0.1687 | best ndcg@20 0.1687 at epoch 35 | 3.5 min
+  epoch   40 | loss 0.0365 | validation recall@20 0.2848  ndcg@20 0.1732 | best ndcg@20 0.1732 at epoch 40 | 4.0 min
+  epoch   45 | loss 0.0347 | validation recall@20 0.2883  ndcg@20 0.1751 | best ndcg@20 0.1751 at epoch 45 | 4.5 min
+  epoch   50 | loss 0.0327 | validation recall@20 0.2922  ndcg@20 0.1773 | best ndcg@20 0.1773 at epoch 50 | 5.0 min
+  epoch   55 | loss 0.0314 | validation recall@20 0.2961  ndcg@20 0.1792 | best ndcg@20 0.1792 at epoch 55 | 5.6 min
+  epoch   60 | loss 0.0305 | validation recall@20 0.3011  ndcg@20 0.1818 | best ndcg@20 0.1818 at epoch 60 | 6.1 min
+  epoch   65 | loss 0.0289 | validation recall@20 0.3034  ndcg@20 0.1833 | best ndcg@20 0.1833 at epoch 65 | 6.6 min
+  epoch   70 | loss 0.0282 | validation recall@20 0.3062  ndcg@20 0.1850 | best ndcg@20 0.1850 at epoch 70 | 7.1 min
+  epoch   75 | loss 0.0284 | validation recall@20 0.3105  ndcg@20 0.1871 | best ndcg@20 0.1871 at epoch 75 | 7.6 min
+  epoch   80 | loss 0.0276 | validation recall@20 0.3104  ndcg@20 0.1877 | best ndcg@20 0.1877 at epoch 80 | 8.1 min
+  epoch   85 | loss 0.0269 | validation recall@20 0.3108  ndcg@20 0.1878 | best ndcg@20 0.1878 at epoch 85 | 8.6 min
+  epoch   90 | loss 0.0268 | validation recall@20 0.3105  ndcg@20 0.1878 | best ndcg@20 0.1878 at epoch 85 | 9.1 min
+  epoch   95 | loss 0.0268 | validation recall@20 0.3127  ndcg@20 0.1893 | best ndcg@20 0.1893 at epoch 95 | 9.6 min
+  epoch  100 | loss 0.0262 | validation recall@20 0.3127  ndcg@20 0.1894 | best ndcg@20 0.1894 at epoch 100 | 10.1 min
+  epoch  105 | loss 0.0267 | validation recall@20 0.3142  ndcg@20 0.1903 | best ndcg@20 0.1903 at epoch 105 | 10.6 min
+  epoch  110 | loss 0.0265 | validation recall@20 0.3148  ndcg@20 0.1907 | best ndcg@20 0.1907 at epoch 110 | 11.1 min
+  epoch  115 | loss 0.0258 | validation recall@20 0.3145  ndcg@20 0.1902 | best ndcg@20 0.1907 at epoch 110 | 11.6 min
+  epoch  120 | loss 0.0259 | validation recall@20 0.3145  ndcg@20 0.1902 | best ndcg@20 0.1907 at epoch 110 | 12.1 min
+  epoch  125 | loss 0.0257 | validation recall@20 0.3151  ndcg@20 0.1911 | best ndcg@20 0.1911 at epoch 125 | 12.6 min
+  epoch  130 | loss 0.0254 | validation recall@20 0.3143  ndcg@20 0.1908 | best ndcg@20 0.1911 at epoch 125 | 13.1 min
+  epoch  135 | loss 0.0252 | validation recall@20 0.3159  ndcg@20 0.1914 | best ndcg@20 0.1914 at epoch 135 | 13.6 min
+  epoch  140 | loss 0.0252 | validation recall@20 0.3161  ndcg@20 0.1917 | best ndcg@20 0.1917 at epoch 140 | 14.1 min
+  epoch  145 | loss 0.0257 | validation recall@20 0.3159  ndcg@20 0.1912 | best ndcg@20 0.1917 at epoch 140 | 14.6 min
+  epoch  150 | loss 0.0254 | validation recall@20 0.3168  ndcg@20 0.1917 | best ndcg@20 0.1917 at epoch 140 | 15.1 min
+  epoch  155 | loss 0.0252 | validation recall@20 0.3178  ndcg@20 0.1923 | best ndcg@20 0.1923 at epoch 155 | 15.6 min
+  epoch  160 | loss 0.0253 | validation recall@20 0.3174  ndcg@20 0.1919 | best ndcg@20 0.1923 at epoch 155 | 16.1 min
+  epoch  165 | loss 0.0254 | validation recall@20 0.3179  ndcg@20 0.1926 | best ndcg@20 0.1926 at epoch 165 | 16.6 min
+  epoch  170 | loss 0.0250 | validation recall@20 0.3182  ndcg@20 0.1928 | best ndcg@20 0.1928 at epoch 170 | 17.2 min
+  epoch  175 | loss 0.0245 | validation recall@20 0.3180  ndcg@20 0.1925 | best ndcg@20 0.1928 at epoch 170 | 17.7 min
+  epoch  180 | loss 0.0248 | validation recall@20 0.3186  ndcg@20 0.1931 | best ndcg@20 0.1931 at epoch 180 | 18.2 min
+  epoch  185 | loss 0.0250 | validation recall@20 0.3192  ndcg@20 0.1933 | best ndcg@20 0.1933 at epoch 185 | 18.7 min
+  epoch  190 | loss 0.0250 | validation recall@20 0.3200  ndcg@20 0.1936 | best ndcg@20 0.1936 at epoch 190 | 19.2 min
+  epoch  195 | loss 0.0247 | validation recall@20 0.3190  ndcg@20 0.1931 | best ndcg@20 0.1936 at epoch 190 | 19.7 min
+  epoch  200 | loss 0.0250 | validation recall@20 0.3201  ndcg@20 0.1938 | best ndcg@20 0.1938 at epoch 200 | 20.2 min
+  epoch  205 | loss 0.0253 | validation recall@20 0.3198  ndcg@20 0.1938 | best ndcg@20 0.1938 at epoch 200 | 20.7 min
+  epoch  210 | loss 0.0247 | validation recall@20 0.3193  ndcg@20 0.1934 | best ndcg@20 0.1938 at epoch 200 | 21.2 min
+  epoch  215 | loss 0.0244 | validation recall@20 0.3198  ndcg@20 0.1939 | best ndcg@20 0.1939 at epoch 215 | 21.7 min
+  epoch  220 | loss 0.0248 | validation recall@20 0.3206  ndcg@20 0.1942 | best ndcg@20 0.1942 at epoch 220 | 22.2 min
+  epoch  225 | loss 0.0245 | validation recall@20 0.3220  ndcg@20 0.1952 | best ndcg@20 0.1952 at epoch 225 | 22.7 min
+  epoch  230 | loss 0.0247 | validation recall@20 0.3206  ndcg@20 0.1945 | best ndcg@20 0.1952 at epoch 225 | 23.2 min
+  epoch  235 | loss 0.0247 | validation recall@20 0.3220  ndcg@20 0.1952 | best ndcg@20 0.1952 at epoch 225 | 23.7 min
+  epoch  240 | loss 0.0242 | validation recall@20 0.3214  ndcg@20 0.1948 | best ndcg@20 0.1952 at epoch 225 | 24.2 min
+  epoch  245 | loss 0.0245 | validation recall@20 0.3216  ndcg@20 0.1951 | best ndcg@20 0.1952 at epoch 225 | 24.7 min
+  epoch  250 | loss 0.0248 | validation recall@20 0.3221  ndcg@20 0.1953 | best ndcg@20 0.1953 at epoch 250 | 25.2 min
+  epoch  255 | loss 0.0242 | validation recall@20 0.3214  ndcg@20 0.1947 | best ndcg@20 0.1953 at epoch 250 | 25.7 min
+  epoch  260 | loss 0.0243 | validation recall@20 0.3220  ndcg@20 0.1952 | best ndcg@20 0.1953 at epoch 250 | 26.2 min
+  epoch  265 | loss 0.0243 | validation recall@20 0.3221  ndcg@20 0.1948 | best ndcg@20 0.1953 at epoch 250 | 26.7 min
+  epoch  270 | loss 0.0245 | validation recall@20 0.3217  ndcg@20 0.1950 | best ndcg@20 0.1953 at epoch 250 | 27.2 min
+  epoch  275 | loss 0.0245 | validation recall@20 0.3218  ndcg@20 0.1950 | best ndcg@20 0.1953 at epoch 250 | 27.7 min
+  epoch  280 | loss 0.0244 | validation recall@20 0.3220  ndcg@20 0.1956 | best ndcg@20 0.1956 at epoch 280 | 28.2 min
+  epoch  285 | loss 0.0242 | validation recall@20 0.3217  ndcg@20 0.1958 | best ndcg@20 0.1958 at epoch 285 | 28.7 min
+  epoch  290 | loss 0.0243 | validation recall@20 0.3219  ndcg@20 0.1953 | best ndcg@20 0.1958 at epoch 285 | 29.2 min
+  epoch  295 | loss 0.0241 | validation recall@20 0.3217  ndcg@20 0.1955 | best ndcg@20 0.1958 at epoch 285 | 29.8 min
+  epoch  300 | loss 0.0244 | validation recall@20 0.3233  ndcg@20 0.1957 | best ndcg@20 0.1958 at epoch 285 | 30.3 min
+  epoch  305 | loss 0.0245 | validation recall@20 0.3238  ndcg@20 0.1962 | best ndcg@20 0.1962 at epoch 305 | 30.8 min
+  epoch  310 | loss 0.0244 | validation recall@20 0.3231  ndcg@20 0.1964 | best ndcg@20 0.1964 at epoch 310 | 31.3 min
+  epoch  315 | loss 0.0240 | validation recall@20 0.3233  ndcg@20 0.1958 | best ndcg@20 0.1964 at epoch 310 | 31.8 min
+  epoch  320 | loss 0.0241 | validation recall@20 0.3236  ndcg@20 0.1958 | best ndcg@20 0.1964 at epoch 310 | 32.3 min
+  epoch  325 | loss 0.0245 | validation recall@20 0.3236  ndcg@20 0.1955 | best ndcg@20 0.1964 at epoch 310 | 32.8 min
+  epoch  330 | loss 0.0241 | validation recall@20 0.3240  ndcg@20 0.1961 | best ndcg@20 0.1964 at epoch 310 | 33.3 min
+  epoch  335 | loss 0.0241 | validation recall@20 0.3238  ndcg@20 0.1960 | best ndcg@20 0.1964 at epoch 310 | 33.8 min
+  epoch  340 | loss 0.0241 | validation recall@20 0.3234  ndcg@20 0.1956 | best ndcg@20 0.1964 at epoch 310 | 34.3 min
+  epoch  345 | loss 0.0240 | validation recall@20 0.3228  ndcg@20 0.1952 | best ndcg@20 0.1964 at epoch 310 | 34.8 min
+  epoch  350 | loss 0.0242 | validation recall@20 0.3226  ndcg@20 0.1955 | best ndcg@20 0.1964 at epoch 310 | 35.3 min
+  epoch  355 | loss 0.0240 | validation recall@20 0.3219  ndcg@20 0.1949 | best ndcg@20 0.1964 at epoch 310 | 35.8 min
+  epoch  360 | loss 0.0243 | validation recall@20 0.3234  ndcg@20 0.1961 | best ndcg@20 0.1964 at epoch 310 | 36.3 min
+  stopped: validation ndcg@20 has not increased for 50 epochs
+  best epoch 310 | validation recall@20 0.3231 ndcg@20 0.1964 | test recall@20 0.3282 ndcg@20 0.1996
+
+rank   lambda layers  epoch | validation          | test               
+                            | recall@20   ndcg@20 | recall@20   ndcg@20
+   1   0.0001      3    575 |    0.3908    0.2424 |    0.3947    0.2455
+   2    1e-05      3    435 |    0.3757    0.2371 |    0.3785    0.2402
+   3    0.001      3    310 |    0.3231    0.1964 |    0.3282    0.1996
+3 of 3 combinations finished (ranked by validation ndcg@20, best 10 shown).
+best so far: lambda=0.0001 layers=3 | validation ndcg@20 0.2424
+
+rank   lambda layers  epoch | validation          | test               
+                            | recall@20   ndcg@20 | recall@20   ndcg@20
+   1   0.0001      3    575 |    0.3908    0.2424 |    0.3947    0.2455
+   2    1e-05      3    435 |    0.3757    0.2371 |    0.3785    0.2402
+   3    0.001      3    310 |    0.3231    0.1964 |    0.3282    0.1996
+3 of 3 combinations finished (ranked by validation ndcg@20, best 10 shown).
+best so far: lambda=0.0001 layers=3 | validation ndcg@20 0.2424
+
+============================================================
+ Best hyper-parameters: lambda = 0.0001, layers = 3  (best epoch 575)
+ Validation: recall@20 0.3908 | ndcg@20 0.2424
+ Test:       recall@20 0.3947 | ndcg@20 0.2455
+ Remembered in /home/seunghoo/Desktop/capstone/BIPN-AniList/LightGCN/results
+   best_result.json  best_model.pth  grid_results.csv
+============================================================
