@@ -1,0 +1,14 @@
+2026-12-06 10:51:49.578 | INFO     | __main__:<module>:153 - Namespace(embedding_size=64, reg_weight=0.001, log_reg=0.3, layers=2, graph='paper', reg='lightgcn', mix='bipn', gen_loss='none', point='sum', pair_sampling='bipn', node_dropout=0.75, message_dropout=0.25, omega=1, data_name='anilist_all_top3', data_dir='./data/AniList_all_top3', behaviors=['planning', 'current', 'paused', 'completed', 'repeating', 'dropped', 'dislike', 'neutral', 'high_progress', 'engaged_span', 'silent_drop', 'like'], loss_type='bpr', neg_count=4, if_load_model=False, gpu_no=1, topk=[20], metrics=['recall', 'ndcg'], lr=0.001, decay=0.0, batch_size=1024, test_batch_size=1024, min_epoch=5, epochs=500, patience=10, num_workers=4, model_path='./check_point', check_point='', model_name='all9_top3_full_b0.3_l2_0.001', device='cuda:0', resume=True, save_minutes=30.0, data_path='./data/AniList_all_top3', select_metric='ndcg@20', data_key='0d5e458cc430', TIME='2026-12-06 10_50_48')
+2026-12-06 10:51:49.579 | INFO     | __main__:<module>:154 - BIPN(
+  (message_dropout): Dropout(p=0.25, inplace=False)
+  (user_embedding): Embedding(34776, 64, padding_idx=0)
+  (item_embedding): Embedding(90111, 64, padding_idx=0)
+  (global_Graph): LightGCN()
+  (behavior_Graph): LightGCN()
+  (RZ): Linear(in_features=140, out_features=128, bias=False)
+  (U): Linear(in_features=140, out_features=64, bias=False)
+  (bpr_loss): BPRLoss()
+  (emb_loss): EmbLoss()
+  (cross_loss): BCELoss()
+)
+2026-12-06 10:52:05.923 | INFO     | trainer:train_model:148 - continuing from saved progress: epoch 9, 0 of 13141 batches done

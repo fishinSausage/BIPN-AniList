@@ -1,0 +1,120 @@
+2026-12-05 17:30:22.233 | INFO     | __main__:<module>:153 - Namespace(embedding_size=64, reg_weight=0.001, log_reg=0.3, layers=2, graph='paper', reg='lightgcn', mix='bipn', gen_loss='none', point='sum', pair_sampling='bipn', node_dropout=0.75, message_dropout=0.25, omega=1, data_name='anilist_all_top3', data_dir='./data/AniList_all_top3', behaviors=['planning', 'current', 'paused', 'completed', 'repeating', 'dropped', 'dislike', 'neutral', 'high_progress', 'engaged_span', 'silent_drop', 'like'], loss_type='bpr', neg_count=4, if_load_model=False, gpu_no=1, topk=[20], metrics=['recall', 'ndcg'], lr=0.001, decay=0.0, batch_size=1024, test_batch_size=1024, min_epoch=5, epochs=500, patience=10, num_workers=4, model_path='./check_point', check_point='', model_name='all9_top3_full_b0.3_l2_0.001', device='cuda:0', resume=True, save_minutes=30.0, data_path='./data/AniList_all_top3', select_metric='ndcg@20', data_key='0d5e458cc430', TIME='2026-12-05 17_29_24')
+2026-12-05 17:30:22.233 | INFO     | __main__:<module>:154 - BIPN(
+  (message_dropout): Dropout(p=0.25, inplace=False)
+  (user_embedding): Embedding(34776, 64, padding_idx=0)
+  (item_embedding): Embedding(90111, 64, padding_idx=0)
+  (global_Graph): LightGCN()
+  (behavior_Graph): LightGCN()
+  (RZ): Linear(in_features=140, out_features=128, bias=False)
+  (U): Linear(in_features=140, out_features=64, bias=False)
+  (bpr_loss): BPRLoss()
+  (emb_loss): EmbLoss()
+  (cross_loss): BCELoss()
+)
+2026-12-05 19:42:08.659 | INFO     | trainer:_train_one_epoch:224 - epoch 1 7906.42s Train loss is [0.0896] 
+2026-12-05 19:42:17.885 | INFO     | trainer:_train_one_epoch:232 - validate 1 cost time 9.21s, result: {'recall@20': 0.336, 'ndcg@20': 0.2013} 
+2026-12-05 19:42:25.544 | INFO     | trainer:_train_one_epoch:240 - test 1 cost time 7.66s, result: {'recall@20': 0.3399, 'ndcg@20': 0.2044} 
+2026-12-05 21:56:43.492 | INFO     | trainer:_train_one_epoch:224 - epoch 2 8040.61s Train loss is [0.0545] 
+2026-12-05 21:56:53.044 | INFO     | trainer:_train_one_epoch:232 - validate 2 cost time 9.54s, result: {'recall@20': 0.3432, 'ndcg@20': 0.2068} 
+2026-12-05 21:57:00.824 | INFO     | trainer:_train_one_epoch:240 - test 2 cost time 7.78s, result: {'recall@20': 0.3462, 'ndcg@20': 0.2093} 
+2026-12-06 00:07:04.360 | INFO     | trainer:_train_one_epoch:224 - epoch 3 7784.92s Train loss is [0.0492] 
+2026-12-06 00:07:14.076 | INFO     | trainer:_train_one_epoch:232 - validate 3 cost time 9.71s, result: {'recall@20': 0.3486, 'ndcg@20': 0.2101} 
+2026-12-06 00:07:21.572 | INFO     | trainer:_train_one_epoch:240 - test 3 cost time 7.50s, result: {'recall@20': 0.3551, 'ndcg@20': 0.2143} 
+2026-12-06 02:12:21.709 | INFO     | trainer:_train_one_epoch:224 - epoch 4 7481.07s Train loss is [0.0468] 
+2026-12-06 02:12:31.812 | INFO     | trainer:_train_one_epoch:232 - validate 4 cost time 10.10s, result: {'recall@20': 0.3542, 'ndcg@20': 0.2138} 
+2026-12-06 02:12:41.891 | INFO     | trainer:_train_one_epoch:240 - test 4 cost time 10.08s, result: {'recall@20': 0.3575, 'ndcg@20': 0.2157} 
+2026-12-06 04:17:54.460 | INFO     | trainer:_train_one_epoch:224 - epoch 5 7493.88s Train loss is [0.0452] 
+2026-12-06 04:18:02.499 | INFO     | trainer:_train_one_epoch:232 - validate 5 cost time 8.03s, result: {'recall@20': 0.3555, 'ndcg@20': 0.2169} 
+2026-12-06 04:18:09.636 | INFO     | trainer:_train_one_epoch:240 - test 5 cost time 7.14s, result: {'recall@20': 0.3593, 'ndcg@20': 0.2179} 
+2026-12-06 06:23:14.504 | INFO     | trainer:_train_one_epoch:224 - epoch 6 7489.83s Train loss is [0.0441] 
+2026-12-06 06:23:22.361 | INFO     | trainer:_train_one_epoch:232 - validate 6 cost time 7.86s, result: {'recall@20': 0.3629, 'ndcg@20': 0.2202} 
+2026-12-06 06:23:29.589 | INFO     | trainer:_train_one_epoch:240 - test 6 cost time 7.23s, result: {'recall@20': 0.3669, 'ndcg@20': 0.2223} 
+2026-12-06 08:28:58.698 | INFO     | trainer:_train_one_epoch:224 - epoch 7 7511.44s Train loss is [0.0434] 
+2026-12-06 08:29:07.825 | INFO     | trainer:_train_one_epoch:232 - validate 7 cost time 9.12s, result: {'recall@20': 0.3619, 'ndcg@20': 0.2194} 
+2026-12-06 08:29:15.058 | INFO     | trainer:_train_one_epoch:240 - test 7 cost time 7.23s, result: {'recall@20': 0.3653, 'ndcg@20': 0.2223} 
+2026-12-06 10:43:19.597 | INFO     | trainer:_train_one_epoch:224 - epoch 8 8044.41s Train loss is [0.0427] 
+2026-12-06 10:43:29.196 | INFO     | trainer:_train_one_epoch:232 - validate 8 cost time 9.59s, result: {'recall@20': 0.3598, 'ndcg@20': 0.2161} 
+2026-12-06 10:43:36.853 | INFO     | trainer:_train_one_epoch:240 - test 8 cost time 7.66s, result: {'recall@20': 0.3631, 'ndcg@20': 0.2188} 
+2026-12-06 10:48:28.057 | ERROR    | __main__:<module>:156 - An error has been caught in function '<module>', process 'MainProcess' (235244), thread 'MainThread' (234928):
+Traceback (most recent call last):
+
+  File "C:\Users\kun85\AppData\Local\Programs\Python\Python310\lib\site-packages\torch\utils\data\dataloader.py", line 1163, in _try_get_data
+    data = self._data_queue.get(timeout=timeout)
+           │    │           │           └ 5.0
+           │    │           └ <function Queue.get at 0x00000199B7903880>
+           │    └ <multiprocessing.queues.Queue object at 0x0000019AF7E81BA0>
+           └ <torch.utils.data.dataloader._MultiProcessingDataLoaderIter object at 0x0000019AF7E81B10>
+
+  File "C:\Users\kun85\AppData\Local\Programs\Python\Python310\lib\multiprocessing\queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+           │               │     └ b'\x80\x04\x95&\x01\x00\x00\x00\x00\x00\x00M\xcb\x01\x8c torch.multiprocessing.reductions\x94\x8c\x0erebuild_tensor\x94\x93\x...
+           │               └ <built-in function loads>
+           └ <class 'multiprocessing.reduction.ForkingPickler'>
+
+  File "C:\Users\kun85\AppData\Local\Programs\Python\Python310\lib\site-packages\torch\multiprocessing\reductions.py", line 314, in rebuild_storage_filename
+    storage = torch._UntypedStorage._new_shared_filename_cpu(manager, handle, size)
+              │     │               │                        │        │       └ 98304
+              │     │               │                        │        └ b'/torch_227480_2537544757_26394'
+              │     │               │                        └ b'no_manager'
+              │     │               └ <staticmethod(<built-in method _new_shared_filename_cpu of type object at 0x00007FFA9CBC7C00>)>
+              │     └ <class 'torch.storage._UntypedStorage'>
+              └ <module 'torch' from 'C:\\Users\\kun85\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\torch\\__init__.py'>
+
+RuntimeError: Couldn't open shared event: <0000019BFE64FC82>, error code: <2>
+
+
+The above exception was the direct cause of the following exception:
+
+
+Traceback (most recent call last):
+
+> File "C:\Users\kun85\BIPN-AniList\BIPN\codes\main.py", line 156, in <module>
+    trainer.train_model()
+    │       └ <function Trainer.train_model at 0x00000199B96711B0>
+    └ <trainer.Trainer object at 0x0000019AEA743700>
+
+  File "C:\Users\kun85\BIPN-AniList\BIPN\codes\trainer.py", line 155, in train_model
+    test_metric_dict, validate_metric_dict = self._train_one_epoch(train_dataset_loader, epoch,
+    │                                        │    │                │                     └ 8
+    │                                        │    │                └ <torch.utils.data.dataloader.DataLoader object at 0x0000019AF7E81840>
+    │                                        │    └ <function Trainer._train_one_epoch at 0x00000199B9671240>
+    │                                        └ <trainer.Trainer object at 0x0000019AEA743700>
+    └ {'recall@20': 0.3631, 'ndcg@20': 0.2188}
+
+  File "C:\Users\kun85\BIPN-AniList\BIPN\codes\trainer.py", line 204, in _train_one_epoch
+    for batch_index, batch_data in behavior_dataset_iter:
+        │            │             └ <tqdm.std.tqdm object at 0x0000019AEB720DF0>
+        │            └ tensor([[[14695, 26699,     0,     1],
+        │                       [14695, 17166,     0,     0],
+        │                       [14695, 74245,     0,     0],
+        │                      ...
+        └ 458
+
+  File "C:\Users\kun85\AppData\Local\Programs\Python\Python310\lib\site-packages\tqdm\std.py", line 1182, in __iter__
+    for obj in iterable:
+        │      └ <enumerate object at 0x0000019F33D84400>
+        └ (458, tensor([[[14695, 26699,     0,     1],
+                   [14695, 17166,     0,     0],
+                   [14695, 74245,     0,     0],
+            ...
+
+  File "C:\Users\kun85\AppData\Local\Programs\Python\Python310\lib\site-packages\torch\utils\data\dataloader.py", line 681, in __next__
+    data = self._next_data()
+           │    └ <function _MultiProcessingDataLoaderIter._next_data at 0x00000199982C6EF0>
+           └ <torch.utils.data.dataloader._MultiProcessingDataLoaderIter object at 0x0000019AF7E81B10>
+
+  File "C:\Users\kun85\AppData\Local\Programs\Python\Python310\lib\site-packages\torch\utils\data\dataloader.py", line 1359, in _next_data
+    idx, data = self._get_data()
+                │    └ <function _MultiProcessingDataLoaderIter._get_data at 0x00000199982C6E60>
+                └ <torch.utils.data.dataloader._MultiProcessingDataLoaderIter object at 0x0000019AF7E81B10>
+
+  File "C:\Users\kun85\AppData\Local\Programs\Python\Python310\lib\site-packages\torch\utils\data\dataloader.py", line 1325, in _get_data
+    success, data = self._try_get_data()
+                    │    └ <function _MultiProcessingDataLoaderIter._try_get_data at 0x00000199982C6DD0>
+                    └ <torch.utils.data.dataloader._MultiProcessingDataLoaderIter object at 0x0000019AF7E81B10>
+
+  File "C:\Users\kun85\AppData\Local\Programs\Python\Python310\lib\site-packages\torch\utils\data\dataloader.py", line 1176, in _try_get_data
+    raise RuntimeError('DataLoader worker (pid(s) {}) exited unexpectedly'.format(pids_str)) from e
+                                                                                  └ '227480'
+
+RuntimeError: DataLoader worker (pid(s) 227480) exited unexpectedly
